@@ -2,10 +2,12 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const assert = require('node:assert/strict');
+const { createHash } = require('node:crypto');
 const { pathToFileURL } = require('node:url');
 const { chromium } = require('playwright');
 
-const file = pathToFileURL(path.resolve(__dirname, '../prototype.html')).href;
+const handoffDir = path.resolve(__dirname, '..');
+const file = pathToFileURL(path.join(handoffDir, 'prototype.html')).href;
 const load = name => JSON.parse(fs.readFileSync(path.join(__dirname, name + '.json'), 'utf8'));
 const errors = [];
 async function run(browser, snapshot, delta, test) {
@@ -30,6 +32,20 @@ async function run(browser, snapshot, delta, test) {
 }
 
 async function main() {
+  const { sourceFiles } = JSON.parse(fs.readFileSync(path.join(handoffDir, 'UNITY-DATA.json'), 'utf8'));
+  const prototypes = Object.values(sourceFiles);
+  assert.deepEqual(
+    prototypes.map(entry => entry.file).sort(),
+    ['prototype-stocked.html', 'prototype-unlocked.html', 'prototype.html'],
+    'В UNITY-DATA.json должны быть контрольные суммы всех трёх прототипов'
+  );
+  for (const { file: filename, sha256Utf8WithLf } of prototypes) {
+    const html = fs.readFileSync(path.join(handoffDir, filename), 'utf8').replace(/\r\n/g, '\n');
+    const actual = createHash('sha256').update(html, 'utf8').digest('hex');
+    assert.equal(actual, sha256Utf8WithLf, `SHA-256 не совпадает для ${filename}`);
+  }
+  console.log('SHA-256 OK — три HTML соответствуют UNITY-DATA.json');
+
   const browser = await chromium.launch({headless: true, executablePath: process.env.CHROME_PATH || undefined});
   try {
     const key = load('01-key');

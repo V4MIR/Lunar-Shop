@@ -130,9 +130,9 @@ const inventoryPotionBounds={
  'dream_catcher.png':[1088,1446,154,146,758,1041],
  'drop_of_sun.png':[1088,1446,154,146,758,1041],
  'echo_of_feelings.png':[1088,1446,154,146,758,1041],
- 'fire_ward.png':[285,311,9,5,267,297],
+ 'fire_ward.png':[1201,1310,62,20,1063,1207],
  'forest_whisper.png':[932,1688,58,148,803,1460],
- 'healing_draught.png':[285,311,9,5,267,297],
+ 'healing_draught.png':[1201,1310,62,20,1063,1207],
  'letter_from_the_past.png':[1088,1446,154,146,758,1041],
  'mighty_elixir.png':[1024,1536,224,102,572,1313],
  'mintleaf_tea.png':[1536,1024,204,150,1135,726],
@@ -141,16 +141,16 @@ const inventoryPotionBounds={
  'precise_movement.png':[1024,1536,224,102,572,1313],
  'rainbow_bubble.png':[1088,1446,154,146,758,1041],
  'spring_elixir.png':[1024,1536,224,102,572,1313],
- 'stone_skin.png':[285,311,9,5,267,297],
- 'underwater_breath.png':[285,311,9,5,267,297],
+ 'stone_skin.png':[1201,1310,62,20,1063,1207],
+ 'underwater_breath.png':[1201,1310,62,20,1063,1207],
  'weather_breath.png':[932,1688,58,148,803,1460],
  'wind_elixir.png':[1024,1536,224,102,572,1313],
- 'winter_warmth.png':[285,311,9,5,267,297]
+ 'winter_warmth.png':[1201,1310,62,20,1063,1207]
 };
 const inventoryIngredientBounds={"memory_sand":[1402,1122,428,176,537,777],"mist_berry":[1402,1122,264,132,837,845],"moon_dew":[1402,1122,460,216,473,677],"moon_lavender":[1402,1122,308,76,801,961],"prismatic_crystal":[1402,1122,464,136,457,849],"rainbow_powder":[1536,1024,352,292,841,449],"spring_root":[1402,1122,336,40,717,1021],"sunflower":[1402,1122,312,148,733,813],"whispering_fern":[1402,1122,272,136,853,849],"wind_feather":[1402,1122,364,144,733,837]};
 const ingredientDescriptions={stoneflower:"Горный цветок с твёрдыми серыми лепестками. Его каменная чашечка удерживает жар даже в кипящем отваре. Чтобы высвободить жар, чашечку нужно раздробить в ступке.",mintleaf:'Листья с прохладным ароматом и нежными мятными цветками. Из них готовят мятный чай.',sunflower:'Золотой цветок поворачивается к свету и словно хранит тепло солнечного дня.',moon_lavender:'Серебристые листья и лиловые цветки особенно благоухают в лунные ночи.',mist_berry:'Синеватые ягоды покрываются лёгкой дымкой прохладным утром.',spring_root:'Закрученный корень упруго распрямляется, если осторожно потянуть за него.',whispering_fern:'Тонкие вайи тихо шелестят, даже когда вокруг нет ветра.',rainbow_powder:'Мелкий переливчатый порошок из измельчённого призматического кристалла.'};
 const plants=[{id:'mintleaf',name:'Мятнолист',orders:0,seconds:20,icon:common+'Предметы/harvested_mintleaf.png'},{id:'sunflower',name:'Солнцецвет',orders:2,seconds:45},{id:'moon_lavender',name:'Лунная лаванда',orders:2,seconds:60},{id:'mist_berry',name:'Туманная ягода',orders:2,seconds:90},{id:'spring_root',name:'Пружинный корень',orders:6,seconds:75},{id:'whispering_fern',name:'Шепчущий папоротник',orders:12,seconds:90},{"id":"stoneflower","name":"Камнецвет","orders":28,"seconds":90}];
-const plantFoot={stoneflower:{seedling:[300,384,379,170.7],mature:[597,796,791,216.4]},"mintleaf":{"seedling":[536,393,392,287.6],"mature":[1226,1283,1252,611.7]},"sunflower":{"seedling":[1312,1199,942,639.9],"mature":[1132,1390,1307,482.9]},"moon_lavender":{"seedling":[1312,1199,1022,661.4],"mature":[1079,1458,1345,516.1]},"mist_berry":{"seedling":[1312,1199,1004,620.4],"mature":[1325,1187,1024,625.9]},"spring_root":{"seedling":[1312,1199,780,632],"mature":[1312,1199,1090,602.4]},"whispering_fern":{"seedling":[1341,1173,1042,601.1],"mature":[1444,1089,1052,623.3]}};
+const plantFoot={stoneflower:{seedling:[300,384,379,170.7],mature:[597,796,791,216.4]},"mintleaf":{"seedling":[1465,1073,1015,760],"mature":[1226,1283,1252,611.7]},"sunflower":{"seedling":[1312,1199,942,639.9],"mature":[1132,1390,1307,482.9]},"moon_lavender":{"seedling":[1312,1199,1022,661.4],"mature":[1079,1458,1345,516.1]},"mist_berry":{"seedling":[1312,1199,1004,620.4],"mature":[1325,1187,1024,625.9]},"spring_root":{"seedling":[1312,1199,780,632],"mature":[1312,1199,1090,602.4]},"whispering_fern":{"seedling":[1341,1173,1042,601.1],"mature":[1444,1089,1052,623.3]}};
 const seedlingBounds={stoneflower:[300,384,4,4,292,376],sunflower:[1312,1199,342,172,627,771],moon_lavender:[1312,1199,348,122,605,901],mist_berry:[1312,1199,370,220,565,785],spring_root:[1312,1199,376,328,475,453],whispering_fern:[1341,1173,266,112,781,931]};
 let cropStock={},plantMenuOpen=false;
 let grindingEnd=0,grindQuantity=1,recipePickerOpen=false;

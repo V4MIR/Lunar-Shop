@@ -2,15 +2,15 @@
   "sourceFiles": {
     "standard": {
       "file": "prototype.html",
-      "sha256Utf8WithLf": "164c956ff7a148213c3f8850cfc56bcbee4b7098b00e89c1c820f673fd0c3654"
+      "sha256Utf8WithLf": "1f1bfb021badc845c64ad00246919456e91319cf16a9af6e780a312a228b254e"
     },
     "stocked": {
       "file": "prototype-stocked.html",
-      "sha256Utf8WithLf": "91a9a93aafcda6e95f881a9cd9dc898e843892f2c3662756638d544b1def34ff"
+      "sha256Utf8WithLf": "5bde484368378494aefc6c481645900e3a41860815059c4ae0906b538d877f97"
     },
     "unlocked": {
       "file": "prototype-unlocked.html",
-      "sha256Utf8WithLf": "da3cc9e3aaa2c2fa2bc660f77eae57b069ec323dc9ae813c632850edb639df0c"
+      "sha256Utf8WithLf": "eeb415c6ba735e9713690ff422733ce6f17fa53b807e82d54240fccc4d808509"
     }
   },
   "newGames": {
@@ -1210,10 +1210,10 @@
       },
       "mintleaf": {
         "seedling": [
-          536,
-          393,
-          392,
-          287.6
+          1465,
+          1073,
+          1015,
+          760
         ],
         "mature": [
           1226,
@@ -1387,12 +1387,12 @@
         1041
       ],
       "fire_ward.png": [
-        285,
-        311,
-        9,
-        5,
-        267,
-        297
+        1201,
+        1310,
+        62,
+        20,
+        1063,
+        1207
       ],
       "forest_whisper.png": [
         932,
@@ -1403,12 +1403,12 @@
         1460
       ],
       "healing_draught.png": [
-        285,
-        311,
-        9,
-        5,
-        267,
-        297
+        1201,
+        1310,
+        62,
+        20,
+        1063,
+        1207
       ],
       "letter_from_the_past.png": [
         1088,
@@ -1475,20 +1475,20 @@
         1313
       ],
       "stone_skin.png": [
-        285,
-        311,
-        9,
-        5,
-        267,
-        297
+        1201,
+        1310,
+        62,
+        20,
+        1063,
+        1207
       ],
       "underwater_breath.png": [
-        285,
-        311,
-        9,
-        5,
-        267,
-        297
+        1201,
+        1310,
+        62,
+        20,
+        1063,
+        1207
       ],
       "weather_breath.png": [
         932,
@@ -1507,12 +1507,12 @@
         1313
       ],
       "winter_warmth.png": [
-        285,
-        311,
-        9,
-        5,
-        267,
-        297
+        1201,
+        1310,
+        62,
+        20,
+        1063,
+        1207
       ]
     },
     "ingredientBounds": {

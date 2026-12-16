@@ -1,0 +1,100 @@
+{
+  "savedAt": 1767225600000,
+  "coins": 15,
+  "stock": 0,
+  "tea": 0,
+  "potionStock": {},
+  "cropStock": {},
+  "purchasedIngredients": {},
+  "groundStock": {
+    "rainbow_powder": 0,
+    "stoneflower_powder": 0,
+    "amber_resin_powder": 0
+  },
+  "beds": [
+    {
+      "state": "growing",
+      "plant": "mintleaf",
+      "duration": 20000,
+      "end": 1767225620000
+    },
+    {
+      "state": "growing",
+      "plant": "mintleaf",
+      "duration": 20000,
+      "end": 1767225605000
+    },
+    {
+      "state": "empty"
+    },
+    {
+      "state": "locked"
+    },
+    {
+      "state": "locked"
+    },
+    {
+      "state": "locked"
+    }
+  ],
+  "upgradeLevels": {
+    "gardener": 1,
+    "planter": 1,
+    "queue": 1
+  },
+  "completedOrders": 0,
+  "legacyProgress": 0,
+  "completedPotionOrders": [],
+  "orders": [],
+  "orderReplacementReadyAt": 0,
+  "fairProject": {
+    "route": null,
+    "delivered": 0
+  },
+  "afterFair": {
+    "route": null,
+    "done": false,
+    "completed": [],
+    "used": [],
+    "practiced": [],
+    "offers": [],
+    "boost": null
+  },
+  "distillBatch": null,
+  "distillReady": null,
+  "pendingRecipeUnlocks": [],
+  "gardenAutomation": {
+    "replant": true,
+    "harvest": true
+  },
+  "brewAutomation": true,
+  "grindAutomation": true,
+  "supplier": {
+    "enabled": false,
+    "budget": 0,
+    "spent": 0,
+    "targets": {}
+  },
+  "boiling": true,
+  "brewEnd": 1767225615000,
+  "brewDuration": 15000,
+  "brewingRecipe": "tea",
+  "activeBrewQuantity": 1,
+  "brewQueue": [
+    {
+      "recipe": "tea",
+      "quantity": 1,
+      "costs": [
+        [
+          "mintleaf",
+          2
+        ]
+      ]
+    }
+  ],
+  "finishedBrews": [],
+  "grindingEnd": 0,
+  "activeGrind": null,
+  "grindQueue": [],
+  "finishedGrinds": []
+}

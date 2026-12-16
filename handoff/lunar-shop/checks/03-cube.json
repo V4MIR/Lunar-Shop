@@ -1,0 +1,111 @@
+{
+  "savedAt": 1767225600000,
+  "coins": 100,
+  "stock": 0,
+  "tea": 0,
+  "potionStock": {
+    "night": 1,
+    "dream": 1,
+    "lunar_essence": 0
+  },
+  "cropStock": {},
+  "purchasedIngredients": {},
+  "groundStock": {
+    "rainbow_powder": 0,
+    "stoneflower_powder": 0,
+    "amber_resin_powder": 0
+  },
+  "beds": [
+    {
+      "state": "empty"
+    },
+    {
+      "state": "empty"
+    },
+    {
+      "state": "empty"
+    },
+    {
+      "state": "locked"
+    },
+    {
+      "state": "locked"
+    },
+    {
+      "state": "locked"
+    }
+  ],
+  "upgradeLevels": {},
+  "completedOrders": 12,
+  "legacyProgress": 0,
+  "completedPotionOrders": [
+    "tea",
+    "sun",
+    "dream",
+    "wind",
+    "echo",
+    "forest",
+    "rainbow",
+    "spring",
+    "weather",
+    "cat",
+    "letter"
+  ],
+  "orders": [
+    {
+      "id": "tea",
+      "quantity": 1,
+      "customer": "Травница Мира"
+    },
+    {
+      "id": "wind",
+      "quantity": 1,
+      "customer": "Садовница Лея"
+    },
+    {
+      "id": "echo",
+      "quantity": 1,
+      "customer": "Пекарь Тихон"
+    }
+  ],
+  "orderReplacementReadyAt": 0,
+  "fairProject": {
+    "route": "warm",
+    "delivered": 2
+  },
+  "afterFair": {
+    "route": null,
+    "done": false,
+    "completed": [],
+    "used": [],
+    "practiced": [],
+    "offers": [],
+    "boost": null
+  },
+  "distillBatch": null,
+  "distillReady": null,
+  "pendingRecipeUnlocks": [],
+  "gardenAutomation": {
+    "replant": true,
+    "harvest": true
+  },
+  "brewAutomation": true,
+  "grindAutomation": true,
+  "supplier": {
+    "enabled": false,
+    "budget": 0,
+    "spent": 0,
+    "targets": {}
+  },
+  "boiling": false,
+  "brewEnd": 0,
+  "brewDuration": 15000,
+  "brewingRecipe": "tea",
+  "activeBrewQuantity": 1,
+  "brewQueue": [],
+  "finishedBrews": [],
+  "grindingEnd": 0,
+  "activeGrind": null,
+  "grindQueue": [],
+  "finishedGrinds": []
+}

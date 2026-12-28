@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+ <radialGradient id="sun" cx=".35" cy=".2" r=".8">
+  <stop stop-color="#fffba9"/><stop offset=".58" stop-color="#ffdc35"/><stop offset="1" stop-color="#e78c0d"/>
+ </radialGradient>
+ <circle cx="16" cy="16" r="14" fill="url(#sun)" stroke="#743f12" stroke-width="2.4"/>
+ <circle cx="16" cy="16" r="12" fill="none" stroke="#fff1a1" stroke-width="1.5"/>
+</svg>

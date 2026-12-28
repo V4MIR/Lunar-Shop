@@ -2,15 +2,15 @@
   "sourceFiles": {
     "standard": {
       "file": "prototype.html",
-      "sha256Utf8WithLf": "1f1bfb021badc845c64ad00246919456e91319cf16a9af6e780a312a228b254e"
+      "sha256Utf8WithLf": "32c1402a345283e06b3895946e490691fe633905b78fb35ba24cf147609ed9c1"
     },
     "stocked": {
       "file": "prototype-stocked.html",
-      "sha256Utf8WithLf": "5bde484368378494aefc6c481645900e3a41860815059c4ae0906b538d877f97"
+      "sha256Utf8WithLf": "1a365dae846b5390e1ae282319b169e9789af90c160d54e107ec23e198409847"
     },
     "unlocked": {
       "file": "prototype-unlocked.html",
-      "sha256Utf8WithLf": "eeb415c6ba735e9713690ff422733ce6f17fa53b807e82d54240fccc4d808509"
+      "sha256Utf8WithLf": "3037720475dab3a5a25414552691a311ccf33d644f6a7e045fc5f043e79cfe52"
     }
   },
   "newGames": {
@@ -71,8 +71,17 @@
         "stone_skin": 0,
         "fire_ward": 0,
         "healing_draught": 0,
+        "sight": 0,
+        "ethereal": 0,
+        "breath": 0,
+        "lucid": 0,
+        "legacy": 0,
         "lunar_essence": 0,
-        "solar_essence": 0
+        "solar_essence": 0,
+        "care": 0,
+        "precision": 0,
+        "silence": 0,
+        "awakening": 0
       },
       "upgradeLevels": {},
       "gardenAutomation": {
@@ -81,11 +90,21 @@
       },
       "brewAutoStart": true,
       "grindAutoStart": true,
-      "supplier": {
-        "enabled": false,
-        "budget": 0,
-        "spent": 0,
-        "targets": {}
+      "mirrorStock": {},
+      "reputationBase": 4,
+      "distillAutoStart": true,
+      "afterFair": {
+        "route": null,
+        "done": false,
+        "completed": [],
+        "used": [],
+        "practiced": [],
+        "offers": [],
+        "boost": null,
+        "voyage": null,
+        "sailed": false,
+        "legacyStage": 0,
+        "master": false
       },
       "fairRoute": null,
       "fairDeliveries": 0,
@@ -160,8 +179,17 @@
         "stone_skin": 99,
         "fire_ward": 99,
         "healing_draught": 99,
+        "sight": 99,
+        "ethereal": 99,
+        "breath": 99,
+        "lucid": 99,
+        "legacy": 99,
         "lunar_essence": 99,
-        "solar_essence": 99
+        "solar_essence": 99,
+        "care": 99,
+        "precision": 99,
+        "silence": 99,
+        "awakening": 99
       },
       "upgradeLevels": {},
       "gardenAutomation": {
@@ -170,11 +198,21 @@
       },
       "brewAutoStart": true,
       "grindAutoStart": true,
-      "supplier": {
-        "enabled": false,
-        "budget": 0,
-        "spent": 0,
-        "targets": {}
+      "mirrorStock": {},
+      "reputationBase": 4,
+      "distillAutoStart": true,
+      "afterFair": {
+        "route": null,
+        "done": false,
+        "completed": [],
+        "used": [],
+        "practiced": [],
+        "offers": [],
+        "boost": null,
+        "voyage": null,
+        "sailed": false,
+        "legacyStage": 0,
+        "master": false
       },
       "fairRoute": null,
       "fairDeliveries": 0,
@@ -253,23 +291,33 @@
         "stone_skin": 99,
         "fire_ward": 99,
         "healing_draught": 99,
+        "sight": 99,
+        "ethereal": 99,
+        "breath": 99,
+        "lucid": 99,
+        "legacy": 99,
         "lunar_essence": 99,
-        "solar_essence": 99
+        "solar_essence": 99,
+        "care": 99,
+        "precision": 99,
+        "silence": 99,
+        "awakening": 99
       },
       "upgradeLevels": {
         "soil": 2,
-        "watering": 2,
+        "watering": 5,
         "planter": 1,
         "gardener": 1,
         "capacity": 2,
-        "speed": 2,
+        "speed": 5,
         "queue": 2,
         "brew_collect": 1,
         "mortar_capacity": 1,
         "grinding": 1,
         "grind_collect": 1,
+        "distill_queue": 1,
         "distill_collect": 1,
-        "deals": 2,
+        "deals": 5,
         "slot": 1,
         "bulk": 1,
         "supplier": 1
@@ -280,11 +328,21 @@
       },
       "brewAutoStart": true,
       "grindAutoStart": true,
-      "supplier": {
-        "enabled": false,
-        "budget": 0,
-        "spent": 0,
-        "targets": {}
+      "mirrorStock": {},
+      "reputationBase": 24,
+      "distillAutoStart": true,
+      "afterFair": {
+        "route": null,
+        "done": false,
+        "completed": [],
+        "used": [],
+        "practiced": [],
+        "offers": [],
+        "boost": null,
+        "voyage": null,
+        "sailed": false,
+        "legacyStage": 0,
+        "master": false
       },
       "fairRoute": null,
       "fairDeliveries": 2,
@@ -312,6 +370,10 @@
     {
       "id": "protection",
       "name": "Защита и восстановление"
+    },
+    {
+      "id": "higher",
+      "name": "Высшая алхимия"
     }
   ],
   "crops": [
@@ -398,7 +460,7 @@
     {
       "id": "wind_feather",
       "name": "Перо ветра",
-      "unitPrice": 4,
+      "unitPrice": 8,
       "requiredProgress": 6,
       "description": "Лёгкое перо, которое колышется даже в неподвижном воздухе. Используется в зельях движения.",
       "sprite": "Спрайты/Общие/Предметы/Ингредиенты/wind_feather.png"
@@ -406,7 +468,7 @@
     {
       "id": "moon_dew",
       "name": "Лунная роса",
-      "unitPrice": 3,
+      "unitPrice": 7,
       "requiredProgress": 8,
       "description": "Серебристые капли собирают в ясную лунную ночь. Они долго сохраняют прохладу.",
       "sprite": "Спрайты/Общие/Предметы/Ингредиенты/moon_dew.png"
@@ -414,7 +476,7 @@
     {
       "id": "prismatic_crystal",
       "name": "Призматический кристалл",
-      "unitPrice": 6,
+      "unitPrice": 14,
       "requiredProgress": 12,
       "description": "Многогранный кристалл переливается разными цветами, если повернуть его к свету.",
       "sprite": "Спрайты/Общие/Предметы/Ингредиенты/prismatic_crystal.png"
@@ -422,7 +484,7 @@
     {
       "id": "memory_sand",
       "name": "Песок воспоминаний",
-      "unitPrice": 8,
+      "unitPrice": 18,
       "requiredProgress": 16,
       "description": "Золотистые песчинки мерцают, когда рядом вспоминают что-то важное.",
       "sprite": "Спрайты/Общие/Предметы/Ингредиенты/memory_sand.png"
@@ -430,7 +492,7 @@
     {
       "id": "frost_salt",
       "name": "Морозная соль",
-      "unitPrice": 4,
+      "unitPrice": 10,
       "requiredProgress": 22,
       "description": "Белые кристаллы находят в горных пещерах. В отваре они помогают удерживать тепло.",
       "sprite": "Спрайты/Общие/Предметы/Ингредиенты/frost_salt.png"
@@ -438,15 +500,15 @@
     {
       "id": "deep_pearl",
       "name": "Жемчужина глубин",
-      "unitPrice": 7,
+      "unitPrice": 14,
       "requiredProgress": 24,
-      "description": "Растёт в раковинах на большой глубине и мерцает даже в полумраке. Несмотря на кажущуюся твердость, она легко растворяется в кипящей воде.",
+      "description": "Растёт в раковинах на большой глубине и мерцает даже в полумраке. Несмотря на кажущуюся твёрдость, она легко растворяется в кипящей воде.",
       "sprite": "Спрайты/Общие/Предметы/Ингредиенты/deep_pearl.png"
     },
     {
       "id": "amber_resin",
       "name": "Янтарная живица",
-      "unitPrice": 6,
+      "unitPrice": 14,
       "requiredProgress": 30,
       "description": "Затвердевшая смола древних сосен. Цельный кусок почти не растворяется в отваре. Порошок можно равномерно смешать с зельем.",
       "sprite": "Спрайты/Общие/Предметы/Ингредиенты/amber_resin.png"
@@ -466,7 +528,7 @@
       "outputId": "stoneflower_powder",
       "outputName": "Порошок камнецвета",
       "requiredProgress": 28,
-      "description": "Серый порошок с золотистыми крупинками из раздробленной чашечки камнецвета. В отваре отдают накопленный жар и придают зелью силу огненной защиты.",
+      "description": "Серый порошок с золотистыми крупинками из раздробленной чашечки камнецвета. В отваре он отдаёт накопленный жар и придаёт зелью силу огненной защиты.",
       "sprite": "Спрайты/Общие/Предметы/Ингредиенты/stoneflower_powder.png"
     },
     {
@@ -484,9 +546,9 @@
       "name": "Капля солнца",
       "group": "mind",
       "description": "Поднимает настроение\nв хмурый день.",
-      "requiredProgress": 2,
+      "requiredProgress": 4,
       "baseBrewSeconds": 20,
-      "baseOrderReward": 26,
+      "baseOrderReward": 22,
       "ingredients": {
         "sunflower": 2,
         "mintleaf": 1
@@ -498,9 +560,9 @@
       "name": "Ловец снов",
       "group": "mind",
       "description": "Позволяет управлять сном,\nесли принять перед сном.",
-      "requiredProgress": 2,
+      "requiredProgress": 4,
       "baseBrewSeconds": 20,
-      "baseOrderReward": 26,
+      "baseOrderReward": 22,
       "ingredients": {
         "moon_lavender": 2,
         "mist_berry": 1
@@ -514,7 +576,7 @@
       "description": "Позволяет ненадолго увидеть мир\nглазами другого человека.",
       "requiredProgress": 12,
       "baseBrewSeconds": 30,
-      "baseOrderReward": 44,
+      "baseOrderReward": 36,
       "ingredients": {
         "mist_berry": 3,
         "moon_lavender": 2,
@@ -529,7 +591,7 @@
       "description": "Ускоряет и делает\nдвижения легче.",
       "requiredProgress": 6,
       "baseBrewSeconds": 20,
-      "baseOrderReward": 26,
+      "baseOrderReward": 22,
       "ingredients": {
         "mintleaf": 2,
         "spring_root": 1,
@@ -544,7 +606,7 @@
       "description": "Позволяет понимать,\nчто говорят растения.",
       "requiredProgress": 12,
       "baseBrewSeconds": 20,
-      "baseOrderReward": 26,
+      "baseOrderReward": 22,
       "ingredients": {
         "whispering_fern": 2,
         "mintleaf": 2
@@ -558,7 +620,7 @@
       "description": "Помогает понять эмоции\nдругого человека.",
       "requiredProgress": 10,
       "baseBrewSeconds": 30,
-      "baseOrderReward": 44,
+      "baseOrderReward": 36,
       "ingredients": {
         "mist_berry": 2,
         "sunflower": 2,
@@ -573,7 +635,7 @@
       "description": "Позволяет вновь пережить\nсобственное воспоминание.",
       "requiredProgress": 16,
       "baseBrewSeconds": 45,
-      "baseOrderReward": 64,
+      "baseOrderReward": 56,
       "ingredients": {
         "moon_lavender": 3,
         "mist_berry": 2,
@@ -589,7 +651,7 @@
       "description": "Помогает передвигаться\nпочти бесшумно.",
       "requiredProgress": 8,
       "baseBrewSeconds": 20,
-      "baseOrderReward": 26,
+      "baseOrderReward": 22,
       "ingredients": {
         "spring_root": 2,
         "moon_lavender": 2
@@ -603,7 +665,7 @@
       "description": "Позволяет прыгать выше.",
       "requiredProgress": 10,
       "baseBrewSeconds": 30,
-      "baseOrderReward": 44,
+      "baseOrderReward": 36,
       "ingredients": {
         "spring_root": 3,
         "sunflower": 2,
@@ -618,7 +680,7 @@
       "description": "Повышает физическую силу.",
       "requiredProgress": 14,
       "baseBrewSeconds": 45,
-      "baseOrderReward": 64,
+      "baseOrderReward": 56,
       "ingredients": {
         "spring_root": 3,
         "sunflower": 2,
@@ -634,7 +696,7 @@
       "description": "Делает движения\nочень точными.",
       "requiredProgress": 18,
       "baseBrewSeconds": 60,
-      "baseOrderReward": 84,
+      "baseOrderReward": 60,
       "ingredients": {
         "spring_root": 3,
         "mist_berry": 2,
@@ -651,7 +713,7 @@
       "description": "Позволяет понимать\nвсех животных.",
       "requiredProgress": 14,
       "baseBrewSeconds": 30,
-      "baseOrderReward": 44,
+      "baseOrderReward": 36,
       "ingredients": {
         "whispering_fern": 2,
         "mist_berry": 2,
@@ -666,7 +728,7 @@
       "description": "Заставляет растение\nзацвести ночью.",
       "requiredProgress": 18,
       "baseBrewSeconds": 45,
-      "baseOrderReward": 64,
+      "baseOrderReward": 56,
       "ingredients": {
         "whispering_fern": 3,
         "moon_lavender": 2,
@@ -682,7 +744,7 @@
       "description": "Позволяет предсказать погоду.",
       "requiredProgress": 16,
       "baseBrewSeconds": 30,
-      "baseOrderReward": 44,
+      "baseOrderReward": 36,
       "ingredients": {
         "whispering_fern": 2,
         "moon_lavender": 2,
@@ -698,7 +760,7 @@
       "description": "Позволяет некоторое время\nвидеть в темноте.",
       "requiredProgress": 20,
       "baseBrewSeconds": 45,
-      "baseOrderReward": 64,
+      "baseOrderReward": 56,
       "ingredients": {
         "mist_berry": 3,
         "moon_lavender": 2,
@@ -714,7 +776,7 @@
       "description": "Тёплый чай из свежего мятнолиста.",
       "requiredProgress": 0,
       "baseBrewSeconds": 15,
-      "baseOrderReward": 15,
+      "baseOrderReward": 9,
       "ingredients": {
         "mintleaf": 2
       },
@@ -727,7 +789,7 @@
       "description": "На час сохраняет тепло тела на морозе.",
       "requiredProgress": 22,
       "baseBrewSeconds": 30,
-      "baseOrderReward": 44,
+      "baseOrderReward": 36,
       "ingredients": {
         "mintleaf": 2,
         "sunflower": 2,
@@ -742,7 +804,7 @@
       "description": "Позволяет пять минут дышать под водой.",
       "requiredProgress": 24,
       "baseBrewSeconds": 45,
-      "baseOrderReward": 64,
+      "baseOrderReward": 56,
       "ingredients": {
         "moon_lavender": 2,
         "moon_dew": 2,
@@ -757,7 +819,7 @@
       "description": "На минуту защищает кожу от порезов и ударов.",
       "requiredProgress": 26,
       "baseBrewSeconds": 45,
-      "baseOrderReward": 64,
+      "baseOrderReward": 56,
       "ingredients": {
         "spring_root": 2,
         "frost_salt": 1,
@@ -772,7 +834,7 @@
       "description": "На несколько мгновений защищает тело от пламени.",
       "requiredProgress": 28,
       "baseBrewSeconds": 45,
-      "baseOrderReward": 64,
+      "baseOrderReward": 56,
       "ingredients": {
         "stoneflower_powder": 2,
         "frost_salt": 1,
@@ -787,7 +849,7 @@
       "description": "Останавливает кровотечение и ускоряет заживление свежих ран.",
       "requiredProgress": 30,
       "baseBrewSeconds": 60,
-      "baseOrderReward": 96,
+      "baseOrderReward": 84,
       "ingredients": {
         "amber_resin_powder": 2,
         "mist_berry": 2,
@@ -795,12 +857,84 @@
         "deep_pearl": 1
       },
       "sprite": "Спрайты/Общие/Предметы/Зелья/protection/healing_draught.png"
+    },
+    {
+      "id": "sight",
+      "name": "Звёздное зрение",
+      "group": "higher",
+      "description": "Выпивший видит сквозь иллюзии и распознаёт замаскированные предметы.",
+      "requiredProgress": 0,
+      "baseBrewSeconds": 40,
+      "baseOrderReward": 150,
+      "ingredients": {
+        "precision": 1,
+        "deep_pearl": 1
+      },
+      "sprite": "Спрайты/Общие/Предметы/Зелья/higher/sight.png"
+    },
+    {
+      "id": "ethereal",
+      "name": "Бестелесность",
+      "group": "higher",
+      "description": "На несколько мгновений выпивший может проходить сквозь стены и другие твёрдые предметы.",
+      "requiredProgress": 0,
+      "baseBrewSeconds": 45,
+      "baseOrderReward": 120,
+      "ingredients": {
+        "silence": 1,
+        "rainbow_powder": 1
+      },
+      "sprite": "Спрайты/Общие/Предметы/Зелья/higher/ethereal.png"
+    },
+    {
+      "id": "breath",
+      "name": "Личина",
+      "group": "higher",
+      "description": "На час выпивший принимает облик человека, которого коснулся последним.",
+      "requiredProgress": 0,
+      "baseBrewSeconds": 45,
+      "baseOrderReward": 155,
+      "ingredients": {
+        "awakening": 1,
+        "amber_resin_powder": 1
+      },
+      "sprite": "Спрайты/Общие/Предметы/Зелья/higher/breath.png"
+    },
+    {
+      "id": "lucid",
+      "name": "Взгляд в будущее",
+      "group": "higher",
+      "description": "Выпивший видит события на десять секунд вперёд.",
+      "requiredProgress": 0,
+      "baseBrewSeconds": 40,
+      "baseOrderReward": 135,
+      "ingredients": {
+        "care": 1,
+        "memory_sand": 1
+      },
+      "sprite": "Спрайты/Общие/Предметы/Зелья/higher/lucid.png"
+    },
+    {
+      "id": "legacy",
+      "name": "Наследие луны",
+      "group": "higher",
+      "description": "Выпивший может придавать лунному свету форму настоящих предметов.",
+      "requiredProgress": 0,
+      "baseBrewSeconds": 60,
+      "baseOrderReward": 465,
+      "ingredients": {
+        "lunar_essence": 1,
+        "solar_essence": 1,
+        "care": 1,
+        "precision": 1
+      },
+      "sprite": "Спрайты/Общие/Предметы/Зелья/higher/legacy.png"
     }
   ],
   "keyDeliveries": [
     {
       "unblocksProgressAt": 6,
-      "offerFromProgress": 2,
+      "offerFromProgress": 4,
       "acceptedPotionIds": [
         "sun",
         "dream"
@@ -808,7 +942,7 @@
       "title": "Утро пекаря",
       "customer": "Пекарь Тихон",
       "instruction": "Сдать «Каплю солнца» или «Ловца снов»",
-      "unlockTitle": "Открыть категорию «Движение»",
+      "unlockTitle": "Открыть новую категорию зелий",
       "bonusCoins": 25
     },
     {
@@ -822,7 +956,7 @@
       "title": "Поручение садовницы",
       "customer": "Садовница Лея",
       "instruction": "Сдать любое открытое зелье из категории «Движение»",
-      "unlockTitle": "Открыть ступку и категорию «Природа»",
+      "unlockTitle": "Открыть новый инструмент",
       "bonusCoins": 35
     },
     {
@@ -835,7 +969,7 @@
       "title": "Заказ с радужным порошком",
       "customer": "Торговец Савва",
       "instruction": "Сдать «Радужный пузырёк» или «Верное движение»",
-      "unlockTitle": "Открыть рецепт «Ночной взгляд»",
+      "unlockTitle": "Открыть новое зелье природы",
       "bonusCoins": 55
     }
   ],
@@ -849,14 +983,14 @@
           "id": "soil",
           "name": "Плодородная почва",
           "sprite": "Спрайты/Улучшения/icons/garden/fertile_soil.png",
-          "description": "Увеличивает урожай со всех грядок.",
+          "description": "Добавляет по 1 единице урожая с каждой грядки за уровень.",
           "pricesByLevel": [
-            75,
-            220
+            110,
+            350
           ],
           "effectsByLevel": [
-            "Урожай: 3 → 4",
-            "Урожай: 4 → 5"
+            "Мятнолист 4, остальные 3 шт.",
+            "Мятнолист 5, остальные 4 шт."
           ]
         },
         {
@@ -865,11 +999,17 @@
           "sprite": "Спрайты/Улучшения/icons/garden/magic_watering_can.png",
           "description": "Ускоряет рост растений на всех грядках.",
           "pricesByLevel": [
-            70,
-            180
+            55,
+            95,
+            160,
+            265,
+            425
           ],
           "effectsByLevel": [
+            "Время роста −5%",
+            "Время роста −10%",
             "Время роста −15%",
+            "Время роста −22%",
             "Время роста −30%"
           ]
         },
@@ -889,12 +1029,12 @@
           "id": "gardener",
           "name": "Садовый помощник",
           "sprite": "Спрайты/Улучшения/icons/garden/garden_helper.png",
-          "description": "Автоматически собирает созревший урожай.",
+          "description": "Собирает урожай, пока в запасе меньше 15 единиц этой культуры.",
           "pricesByLevel": [
             300
           ],
           "effectsByLevel": [
-            "Автоматический сбор"
+            "Порог автосбора — 15"
           ]
         }
       ]
@@ -910,8 +1050,8 @@
           "sprite": "Спрайты/Улучшения/icons/cauldron/larger_batch.png",
           "description": "Увеличивает количество одинаковых зелий в одной партии.",
           "pricesByLevel": [
-            100,
-            240
+            145,
+            390
           ],
           "effectsByLevel": [
             "До 2 зелий за партию",
@@ -924,11 +1064,17 @@
           "sprite": "Спрайты/Улучшения/icons/cauldron/faster_brew.png",
           "description": "Уменьшает время приготовления зелий.",
           "pricesByLevel": [
-            90,
-            200
+            65,
+            115,
+            190,
+            300,
+            480
           ],
           "effectsByLevel": [
+            "Время варки −5%",
+            "Время варки −10%",
             "Время варки −15%",
+            "Время варки −22%",
             "Время варки −30%"
           ]
         },
@@ -936,7 +1082,7 @@
           "id": "queue",
           "name": "Очередь котла",
           "sprite": "Спрайты/Улучшения/icons/cauldron/brewing_queue.png",
-          "description": "Позволяет заранее назначить ожидающие партии.",
+          "description": "Ставьте партии в очередь. Сырьё спишется сразу.",
           "pricesByLevel": [
             150,
             300
@@ -970,24 +1116,24 @@
           "id": "mortar_capacity",
           "name": "Прочная ступка",
           "sprite": "Спрайты/Улучшения/icons/mortar/sturdy_mortar.png",
-          "description": "Увеличивает размер партии ингредиентов.",
+          "description": "Увеличивает размер партии с 3 до 6 единиц сырья.",
           "pricesByLevel": [
             120
           ],
           "effectsByLevel": [
-            "До 6 ингредиентов за партию"
+            "До 6 шт. за партию"
           ]
         },
         {
           "id": "grinding",
-          "name": "Самоизмельчение",
+          "name": "Очередь ступки",
           "sprite": "Спрайты/Улучшения/icons/mortar/auto_grind.png",
-          "description": "Автоматически выполняет очередь измельчения.",
+          "description": "Ставьте партии в очередь. Сырьё спишется сразу.",
           "pricesByLevel": [
             260
           ],
           "effectsByLevel": [
-            "Автоматическая очередь"
+            "4 ожидающие партии"
           ]
         },
         {
@@ -1009,6 +1155,18 @@
       "name": "Куб",
       "sprite": "Спрайты/Лаборатория/distillery_ready_simple.png",
       "items": [
+        {
+          "id": "distill_queue",
+          "name": "Очередь куба",
+          "sprite": "Спрайты/Лаборатория/distillery_ready_simple.png",
+          "description": "Ставьте партии в очередь. Сырьё спишется сразу.",
+          "pricesByLevel": [
+            260
+          ],
+          "effectsByLevel": [
+            "4 ожидающие партии"
+          ]
+        },
         {
           "id": "distill_collect",
           "name": "Автосбор куба",
@@ -1032,13 +1190,19 @@
           "id": "deals",
           "name": "Выгодные сделки",
           "sprite": "Спрайты/Улучшения/icons/trade/better_deals.png",
-          "description": "Увеличивает награду за заказы.",
+          "description": "Повышает только базовую цену зелий.",
           "pricesByLevel": [
-            100,
-            240
+            40,
+            70,
+            120,
+            190,
+            280
           ],
           "effectsByLevel": [
+            "Награда +3%",
+            "Награда +6%",
             "Награда +10%",
+            "Награда +15%",
             "Награда +20%"
           ]
         },
@@ -1051,7 +1215,7 @@
             180
           ],
           "effectsByLevel": [
-            "На доске +1 заказ"
+            "4 места после вступления"
           ]
         },
         {
@@ -1060,7 +1224,7 @@
           "sprite": "Спрайты/Улучшения/icons/trade/bulk_purchase.png",
           "description": "Даёт скидку при покупке от трёх единиц одного ингредиента.",
           "pricesByLevel": [
-            100
+            35
           ],
           "effectsByLevel": [
             "Скидка 10% от 3 шт."
@@ -1070,12 +1234,12 @@
           "id": "supplier",
           "name": "Постоянный поставщик",
           "sprite": "Спрайты/Улучшения/icons/trade/regular_supplier.png",
-          "description": "Автоматически закупает выбранные ингредиенты в пределах бюджета.",
+          "description": "Докупает недостающие товары в магазине при запуске партии или добавлении в очередь.",
           "pricesByLevel": [
-            350
+            120
           ],
           "effectsByLevel": [
-            "Автоматическая закупка"
+            "Закупка для партии"
           ]
         }
       ]
@@ -1103,6 +1267,46 @@
           "sun"
         ],
         "sprite": "Спрайты/Общие/Предметы/Эссенции/solar_essence.png"
+      },
+      {
+        "id": "care",
+        "name": "Эссенция бережного сбора",
+        "description": "Сохраняет в сорванных листьях силу живого растения.",
+        "inputPotionIds": [
+          "forest",
+          "bloom"
+        ],
+        "sprite": "Спрайты/Общие/Предметы/Эссенции/care.png"
+      },
+      {
+        "id": "precision",
+        "name": "Эссенция точной работы",
+        "description": "Позволяет отделить отражение от настоящего света.",
+        "inputPotionIds": [
+          "precise",
+          "wind"
+        ],
+        "sprite": "Спрайты/Общие/Предметы/Эссенции/precision.png"
+      },
+      {
+        "id": "silence",
+        "name": "Эссенция тишины",
+        "description": "Гасит даже отзвук шагов на пустой мостовой.",
+        "inputPotionIds": [
+          "cat",
+          "echo"
+        ],
+        "sprite": "Спрайты/Общие/Предметы/Эссенции/silence.png"
+      },
+      {
+        "id": "awakening",
+        "name": "Эссенция пробуждения",
+        "description": "Будит спящие почки даже под снегом.",
+        "inputPotionIds": [
+          "bloom",
+          "spring"
+        ],
+        "sprite": "Спрайты/Общие/Предметы/Эссенции/awakening.png"
       }
     ]
   },
@@ -1110,7 +1314,7 @@
     "routes": {
       "warm": {
         "title": "Тёплый прилавок",
-        "request": "На площади подморозило, и жаровни одна за другой гаснут. Если торговцы уйдут греться по домам, ярмарка закроется до рассвета. Савва просит лавку помочь им продержаться.",
+        "request": "Жаровни на площади гаснут. Помогите торговцам согреться.",
         "deliveries": [
           [
             "sun",
@@ -1124,7 +1328,7 @@
       },
       "caravan": {
         "title": "Защита для ночного каравана",
-        "request": "Повозки с ярмарочным товаром застряли у Каменного перевала. После обвала возницам предстоит идти по узкой тропе в лунном свете. Савва хочет отправить им зелья до наступления темноты.",
+        "request": "Проведите караван через перевал под градом камней.",
         "deliveries": [
           [
             "rainbow",
@@ -1147,8 +1351,8 @@
       "crossing": {
         "title": "Огни на переправе",
         "customer": "Торговец Савва",
-        "story": "Ночью река вышла из берегов и сорвала огни с причала. Савва просит осветить переправу, пока ныряльщики достают крепления со дна.",
-        "ending": "Огни снова видны сквозь туман. Первая лодка уже подошла к причалу.",
+        "story": "У причала затонули ящики. Ныряльщикам нужны свет и воздух.",
+        "ending": "В ящиках нашёлся змеевик для куба.",
         "items": [
           "lunar_essence",
           "underwater_breath"
@@ -1158,8 +1362,8 @@
       "orchard": {
         "title": "Сад после заморозка",
         "customer": "Садовница Лея",
-        "story": "Заморозок побелил сад Леи. Она хочет отогреть уцелевшие побеги и услышать, какие деревья ещё можно спасти.",
-        "ending": "Лея нашла среди обледеневших веток живые почки. К утру лёд сошёл с молодых деревьев.",
+        "story": "Иней сковал сад. Помогите Лее отогреть и найти живые побеги.",
+        "ending": "Лея дарит вам зеркальный цветок.",
         "items": [
           "solar_essence",
           "forest"
@@ -1169,18 +1373,57 @@
     },
     "perks": {
       "crossing": {
-        "title": "Переправа Саввы",
-        "benefit": "Выберите один из двух заказов и получите +90 монет за сдачу."
+        "title": "Новый змеевик",
+        "benefit": "Куб · до 3 эссенций за 25 секунд",
+        "hint": "Куб теперь даёт до 3 эссенций за раз."
       },
       "orchard": {
-        "title": "Грядки Леи",
-        "benefit": "Удвойте два урожая на выбранной грядке."
+        "title": "Зеркальный цветок",
+        "benefit": "Сад · копии зелья для куба каждые 45 секунд"
       }
     },
-    "dockOrderBonus": 90
+    "dockOrderBonus": 90,
+    "nightRoutes": {
+      "boat": {
+        "title": "Провести лодку",
+        "id": "night",
+        "quantity": 3,
+        "reward": 225,
+        "story": "Матросы разглядят отмели даже в темноте.",
+        "ending": "Лодка добралась до берега."
+      },
+      "beacons": {
+        "title": "Зажечь маяки",
+        "id": "lunar_essence",
+        "quantity": 3,
+        "reward": 345,
+        "story": "Свет укажет путь всему каравану.",
+        "ending": "По огням маяков прошёл весь караван."
+      }
+    }
+  },
+  "mirror": {
+    "sprite": "Спрайты/Сад/Растения/mirror_flower.png",
+    "seconds": 45,
+    "harvestTarget": 3,
+    "samples": [
+      "night",
+      "dream",
+      "weather",
+      "sun",
+      "forest",
+      "bloom",
+      "precise",
+      "wind",
+      "cat",
+      "echo",
+      "spring"
+    ]
   },
   "orders": {
-    "introOrderCount": 2,
+    "introOrderCount": 4,
+    "introPairSize": 2,
+    "newPotionPoints": 2,
     "replaceCooldownSeconds": 60,
     "customersBySlot": [
       "Травница Мира",
@@ -1190,7 +1433,8 @@
     ]
   },
   "saving": {
-    "offlineLimitSeconds": 7200
+    "offlineLimitSeconds": 7200,
+    "autoHarvestTarget": 15
   },
   "cropDraw": {
     "plantFoot": {
@@ -1346,6 +1590,46 @@
   },
   "itemDraw": {
     "potionBounds": {
+      "sight.png": [
+        1088,
+        1445,
+        178,
+        78,
+        728,
+        1295
+      ],
+      "breath.png": [
+        1088,
+        1445,
+        178,
+        78,
+        728,
+        1295
+      ],
+      "legacy.png": [
+        1088,
+        1445,
+        178,
+        78,
+        728,
+        1295
+      ],
+      "lucid.png": [
+        1088,
+        1445,
+        178,
+        78,
+        728,
+        1295
+      ],
+      "ethereal.png": [
+        1088,
+        1445,
+        178,
+        78,
+        728,
+        1295
+      ],
       "animal_tongue.png": [
         932,
         1688,

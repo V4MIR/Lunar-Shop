@@ -2,15 +2,15 @@
   "sourceFiles": {
     "standard": {
       "file": "prototype.html",
-      "sha256Utf8WithLf": "eac299c1b02a50b528dc79da44bb5c36cdbb76c6d7ff215c78758c6981b53353"
+      "sha256Utf8WithLf": "eff9073e81e79a3618654b8ac68ac54d246ec900fd216e9318bfd9923575e371"
     },
     "stocked": {
       "file": "prototype-stocked.html",
-      "sha256Utf8WithLf": "50218556df090e552f2a8b20d378e1b66bed7c3ad5b14b335050911a569abc48"
+      "sha256Utf8WithLf": "0c2c34c52a7c0e7675d59d036987746b7dc2f1a34fbdeab7ef54e8b8f46bbf37"
     },
     "unlocked": {
       "file": "prototype-unlocked.html",
-      "sha256Utf8WithLf": "fb7e90941409a8751be26b544db23c8b1abe17662fbd0638a377a7f2f8f0abe6"
+      "sha256Utf8WithLf": "02c6925f851cfc8406fde4cd86efd22d12b8a47507dbd2710cf64926af1d3e77"
     }
   },
   "newGames": {
@@ -1432,7 +1432,17 @@
       "Пекарь Тихон",
       "Садовница Лея",
       "Торговец Савва"
-    ]
+    ],
+    "repeatedTeaOrder": {
+      "slotIndex": 0,
+      "potionId": "tea",
+      "quantity": 1,
+      "ingredients": {
+        "mintleaf": 5
+      },
+      "baseReward": 9,
+      "fromCompletedIntroOrders": 4
+    }
   },
   "saving": {
     "offlineLimitSeconds": 7200,

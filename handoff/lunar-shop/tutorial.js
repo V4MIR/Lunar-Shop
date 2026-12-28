@@ -11,12 +11,16 @@
     .home-card .quest-news::after{top:-15px;right:14px;width:51px;height:80px}
     .dialog.framed-dialog.quest-invite p{line-height:1.3}
     .dialog.framed-dialog.quest-invite .queue-action{margin:8px 12px;width:220px}
+    .garden-plant-menu:has(.mirror-help){padding-top:72px}
+    .garden-plant-menu:has(.mirror-help)>p:first-child{margin-bottom:5px}
+    .garden-plant-menu .mirror-help{max-width:890px;margin:0 0 10px;font-size:21px;line-height:1.16;color:#492f20}
     .viewport:has(.cover) .edge-notice{visibility:hidden}
     .quest-invite p:first-of-type:before{content:'';display:inline-block;width:35px;height:56px;vertical-align:middle;
       margin-right:12px;background:url('Спрайты/Общие/Интерфейс/quest.svg') center/contain no-repeat}
   `;
   document.head.append(css);
   let known=new Set(), unread=new Set(), taught=new Set(), initialized=false;
+  let deferred=new Set();
   const markers=new WeakMap();
   const catalog=()=>{
     const progress=orderProgress(), entries=[];
@@ -38,6 +42,7 @@
   };
   function init(saved){
     const s=saved?.discoveries;
+    deferred=new Set(Array.isArray(s?.notices)?s.notices.filter(x=>typeof x==='string'):[]);
     known=new Set(Array.isArray(s?.known)?s.known:catalog().map(x=>x.key));
     unread=new Set(Array.isArray(s?.unread)?s.unread:[]);
     taught=new Set(Array.isArray(s?.taught)?s.taught:[]);
@@ -45,11 +50,13 @@
     if(!fairAvailable()){
       known.delete('quest/fair');unread.delete('quest/fair');taught.delete('fair');
     }
+    // Older slots could store 'mirror' while its tip was hidden under the picker.
+    if(!s?.mirrorHelpSeen)taught.delete('mirror');
     if(beds.some(isMirrorBed)||Object.values(mirrorStock).some(n=>n>0))taught.add('mirror');
     initialized=true;
   }
   function snapshot(){
-    return {known:[...known],unread:[...unread],taught:[...taught]};
+    return {known:[...known],unread:[...unread],taught:[...taught],notices:[...deferred],mirrorHelpSeen:taught.has('mirror')};
   }
   function dismiss(button){
     const marker=markers.get(button);
@@ -86,7 +93,6 @@
   function invite(){
     if(page!=='orders'||!fairAvailable()||view.querySelector('.cover')||!unread.has('quest/fair')||taught.has('fair'))return;
     taught.add('fair');
-    closeNotice();
     const {pane,close}=framedAutomationDialog('Поручение от Саввы','quest-invite');
     const line=document.createElement('p');
     line.textContent='Савве нужны два набора зелий для Лунной ярмарки. Первый заказ уже доступен.';
@@ -145,7 +151,7 @@
       if(page==='shop'&&g==='shop')endorse(byName('Товар: '+name),[key],true);
       if(page==='orders'&&g==='quest')endorse(byName(name),[key],true,true);
     }
-    if(unread.has('quest/fair'))queueMicrotask(invite);
+
     const mode=page==='lab'?labMode:page;
     const tip=mode==='shop'&&shopItems.some(x=>x.orders<=orderProgress())?'shop':
       mode==='mortar'||mode==='distillery'?mode:
@@ -156,30 +162,95 @@
     }
     const pendingNames=[...pendingRecipeUnlocks];
     const extras=fresh.filter(x=>!['mirror_flower','distillery'].includes(x.id)&&['shop','tool','garden'].includes(x.group));
-    if(extras.length&&page==='orders')queueMicrotask(()=>{
-      if(view.querySelector('.cover')||page!=='orders')return;
+    if(extras.length||pendingNames.length){
+      pendingRecipeUnlocks.clear();
       const groups={garden:'В саду',shop:'В магазине',tool:'В лаборатории'};
       const message=Object.entries(groups).flatMap(([group,title])=>{
         const names=extras.filter(x=>x.group===group).map(x=>x.name);
         return names.length?[title+' · '+names.join(', ')]:[];
       });
       const recipes=pendingNames.length?'Новые рецепты · '+pendingNames.join(', '):'';
-      notice([recipes,...message].filter(Boolean).join('\n'));
-    });
+      deferred.add([recipes,...message].filter(Boolean).join('\n'));saveGame();
+    }
+    queueMicrotask(flush);
+  }
+  let bookFrame=0;
+  function confirmBookTip(){
+    bookFrame=0;
+    const toast=currentNotice;
+    if(!activeSlot||page!=='recipes'||!toast?.dataset.bookHelp||taught.has('book')||
+       document.hidden||view.querySelector('.cover'))return;
+    const r=toast.getBoundingClientRect(), style=getComputedStyle(toast);
+    if(!r.width||!r.height||style.visibility!=='visible')return;
+    // Wait for the entrance animation: the middle of the text must be on screen.
+    if(Number(style.opacity)<0.7||r.left+r.width/2>=innerWidth||r.top+r.height/2>=innerHeight){
+      bookFrame=requestAnimationFrame(confirmBookTip);return;
+    }
+    taught.add('book');saveGame();
+  }
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)queueMicrotask(flush)});
+  const noticeReceipts=new WeakMap();
+  let receiptFrame=0;
+  function confirmDiscoveryNotice(){
+    receiptFrame=0;
+    const toast=currentNotice, receipt=noticeReceipts.get(toast);
+    if(!receipt||receipt.slot!==activeSlot?.key||document.hidden||view.querySelector('.cover'))return;
+    const r=toast.getBoundingClientRect(), x=r.left+r.width/2, y=r.top+r.height/2;
+    const style=getComputedStyle(toast);
+    if(Number(style.opacity)<0.7||style.visibility!=='visible'||!r.width||!r.height||
+       x<0||x>=innerWidth||y<0||y>=innerHeight){
+      receiptFrame=requestAnimationFrame(confirmDiscoveryNotice);return;
+    }
+    for(const entry of receipt.messages)deferred.delete(entry);
+    noticeReceipts.delete(toast);saveGame();
+  }
+  function queueReceipt(){
+    if(!receiptFrame&&noticeReceipts.has(currentNotice))receiptFrame=requestAnimationFrame(confirmDiscoveryNotice);
+  }
+  function flush(){
+    if(!initialized||!activeSlot||document.hidden||view.querySelector('.cover'))return;
+    queueReceipt();
+    if(page==='recipes'){
+      if(document.hidden||taught.has('book')||afterFair.master||legacySaveKey==='lunar-shop:unlocked:v1')return;
+      if(!currentNotice){
+        notice('Выберите зелье, чтобы посмотреть его состав. Точка отмечает новый рецепт.');
+        currentNotice.dataset.guide=page;currentNotice.dataset.bookHelp='1';
+      }
+      if(currentNotice.dataset.bookHelp&&!bookFrame)bookFrame=requestAnimationFrame(confirmBookTip);
+      return;
+    }
+    if(page!=='orders')return;
+    if(unread.has('quest/fair')&&!taught.has('fair')&&fairAvailable()){invite();saveGame();return}
+    if(!deferred.size||currentNotice)return;
+    const messages=[...deferred];notice(messages.join('\n'));
+    noticeReceipts.set(currentNotice,{slot:activeSlot.key,messages});queueReceipt();
   }
   function mirrorTip(){
     if(!initialized||taught.has('mirror'))return '';
-    taught.add('mirror');
     return 'Посадите цветок и дайте ему один флакон зелья. Копии созревают за '+mirrorCycleSeconds+' с и годятся только для куба. Автосбор — до '+mirrorHarvestTarget+' копий на вид.';
   }
+  function confirmMirrorTip(){
+    if(!initialized||!activeSlot||document.hidden||taught.has('mirror'))return;
+    const help=view.querySelector('.garden-plant-menu .mirror-help,.edge-notice[data-mirror-help]');
+    if(!help||(help.checkVisibility&&!help.checkVisibility()))return;
+    const r=help.getBoundingClientRect();
+    if(!r.width||!r.height||r.bottom<=0||r.top>=innerHeight)return;
+    if(help.classList.contains('edge-notice')){
+      if(view.querySelector('.cover')||getComputedStyle(help).visibility!=='visible')return;
+    }else if(!help.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2)))return;
+    taught.add('mirror');saveGame();
+  }
+  function trackMirrorNotice(toast){toast.dataset.mirrorHelp='1';requestAnimationFrame(confirmMirrorTip)}
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)requestAnimationFrame(confirmMirrorTip)});
   function markPicker(pane){
     if(pane.querySelector('[aria-label="Зеркальный цветок"]:enabled')){
       const tip=mirrorTip();
       if(tip){
-        notice('Зеркальный цветок\n'+tip);
-        currentNotice.dataset.guide=page;
-        currentNotice.style.width='360px';
-        saveGame();
+        const help=document.createElement('p');help.className='mirror-help';help.id='mirror-plant-help';
+        help.textContent='Зеркальный цветок. '+tip;
+        pane.querySelector('.plant-grid').before(help);
+        pane.querySelector('[aria-label="Зеркальный цветок"]').setAttribute('aria-describedby',help.id);
+        requestAnimationFrame(confirmMirrorTip);
       }
     }
     if(!initialized||!unread.size)return;
@@ -193,7 +264,7 @@
   view.addEventListener('click',()=>{
     if(currentNotice?.dataset.guide)closeNotice();
   },true);
-  window.discoveries={init,update,snapshot,markPicker,mirrorTip};
+  window.discoveries={init,update,snapshot,markPicker,flush,mirrorTip,trackMirrorNotice};
 })();
 
 /* Обучение следует за состоянием производства. Не меняет запасы и таймеры. */

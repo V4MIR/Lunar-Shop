@@ -1,10 +1,20 @@
 /* Звук лавки. Web Audio, без сетевых запросов и зависимости от слота. */
 (()=>{
- const key='lunar-shop:sound:v1', prefs={master:70,fx:65,music:35};
- try{
-  const saved=JSON.parse(localStorage.getItem(key));
-  for(const k of Object.keys(prefs))if(Number.isInteger(saved?.[k])&&saved[k]>=0&&saved[k]<=100)prefs[k]=saved[k];
- }catch{}
+ const key='lunar-shop:sound:v1', defaults={master:70,fx:65,music:35}, prefs={...defaults};
+ function readPrefs(){
+  const result={...prefs};
+  try{
+   const saved=JSON.parse(localStorage.getItem(key)||'{}');
+   for(const k of Object.keys(defaults)){
+    // Each slider owns a separate atomic storage key; the aggregate migrates older saves.
+    const raw=localStorage.getItem(key+':'+k);
+    const n=raw===null?saved?.[k]:Number(raw);
+    result[k]=Number.isInteger(n)&&n>=0&&n<=100?n:defaults[k];
+   }
+  }catch{}
+  return result;
+ }
+ Object.assign(prefs,readPrefs());
  // Файлы воспроизводятся и при запуске напрямую через file://.
  const voices=new Map();
  let enabled=false, lastClick=-1000, bubble=0;
@@ -16,7 +26,15 @@
   }
  }
  levels();
- document.addEventListener('visibilitychange',levels);
+ function sync(){
+  Object.assign(prefs,readPrefs());levels();
+  for(const slider of view.querySelectorAll('input[data-sound-pref]')){
+   const n=prefs[slider.dataset.soundPref];
+   slider.value=n;slider.nextElementSibling.textContent=n;
+  }
+ }
+ window.addEventListener('storage',e=>{if(e.key===null||e.key===key||e.key.startsWith(key+':'))sync()});
+ document.addEventListener('visibilitychange',sync);
  function enable(){
   if(enabled)return;
   enabled=true;
@@ -119,12 +137,19 @@
   if(!message)return;
   const box=document.createElement('section');message.replaceWith(box);
   const title=document.createElement('h2');title.textContent='Звук';box.append(title);
-  function save(){levels();try{localStorage.setItem(key,JSON.stringify(prefs))}catch{}}
+  function save(k,n){
+   Object.assign(prefs,readPrefs());prefs[k]=n;
+   try{
+    localStorage.setItem(key+':'+k,String(n));
+    Object.assign(prefs,readPrefs());localStorage.setItem(key,JSON.stringify(prefs));
+   }catch{}
+   levels();
+  }
   for(const [k,name] of [['master','Общая громкость'],['fx','Эффекты'],['music','Музыка']]){
    const label=document.createElement('label'),slider=document.createElement('input'),value=document.createElement('span');
-   label.className='sound-row';slider.type='range';slider.value=prefs[k];slider.setAttribute('aria-label',name);
+   label.className='sound-row';slider.type='range';slider.dataset.soundPref=k;slider.value=prefs[k];slider.setAttribute('aria-label',name);
    value.textContent=prefs[k];value.style.width='65px';label.append(name,slider,value);box.append(label);
-   slider.oninput=()=>{prefs[k]=slider.valueAsNumber;value.textContent=slider.value;save()};
+   slider.oninput=()=>{value.textContent=slider.value;save(k,slider.valueAsNumber)};
    slider.onchange=()=>{if(k!=='music')play('Интерфейс и торговля/click_001.ogg',.32)};
   }
  }

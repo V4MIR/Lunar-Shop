@@ -110,7 +110,7 @@ async function main() {
           fair: {routes:fairRoutes,bonusByDelivery:fairBonuses},
           afterFair: {events:afterFairEvents,perks:afterFairPerks,dockOrderBonus,nightRoutes},
           mirror:{sprite:mirrorFlower,seconds:mirrorCycleSeconds,harvestTarget:mirrorHarvestTarget,samples:[...mirrorSamples()]},
-          orders: {introOrderCount,introPairSize,newPotionPoints,replaceCooldownSeconds:orderReplacementCooldown/1000,customersBySlot:orderCustomers},
+          orders: {introOrderCount,introPairSize,newPotionPoints,replaceCooldownSeconds:orderReplacementCooldown/1000,customersBySlot:orderCustomers,repeatedTeaOrder:{slotIndex:0,potionId:"tea",quantity:1,ingredients:{mintleaf:repeatTeaMintleaf},baseReward:potionRewards.tea,fromCompletedIntroOrders:introOrderCount}},
           saving: {offlineLimitSeconds:offlineLimit/1000,autoHarvestTarget},
           cropDraw: {plantFoot,seedlingBounds},
           itemDraw: {potionBounds:inventoryPotionBounds,ingredientBounds:inventoryIngredientBounds},

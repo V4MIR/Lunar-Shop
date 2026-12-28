@@ -26,7 +26,9 @@ function workload(catalog,id,o,n=1,m={grow:0,brew:0,grind:0,distill:0,shop:{}}){
   return m;
 }
 function rate(catalog,id,o){
-  const {shop,...times}=workload(catalog,id,o);
+  const work=workload(catalog,id,o);
+  if(id==='tea')workload(catalog,'mintleaf',o,5,work);
+  const {shop,...times}=work;
   const spend=Object.entries(shop).reduce((total,[ingredient,n])=>{
     const unit=catalog.shop[ingredient];
     return total+(o.bulk?Math.ceil(unit*n*3*.9)/3:unit*n);

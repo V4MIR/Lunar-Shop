@@ -217,12 +217,14 @@
 
   let skipped=false, lesson, line, target;
   const enter=enterSlot;
-  enterSlot=function(slot,saved){
+  enterSlot=async function(slot,saved){
+    if(activeSlot||slotOpening)return;
+    await enter(slot,saved);
+    if(!activeSlot||activeSlot.key!==slot.key)return;
     try{
       if(!saved)localStorage.removeItem(slot.key+':skip-guide');
       skipped=!!saved && localStorage.getItem(slot.key+':skip-guide')==='1';
     }catch{skipped=false}
-    enter(slot,saved);
     if(!saved){
       const {pane,close}=framedAutomationDialog('Лунная лавка','intro-dialog');
       const intro=document.createElement('p');
@@ -236,11 +238,11 @@
       observer.observe(view,{childList:true});
       const tick=setInterval(update,500);
       function update(){
-        if(skipped || completedOrders>=1){
+        if(!activeSlot || skipped || completedOrders>=1){
           observer.disconnect();
           clearInterval(tick);
           clear();
-          if(!skipped&&previousOrders===0&&completedOrders===1){
+          if(activeSlot&&!skipped&&previousOrders===0&&completedOrders===1){
             const next=tea>0?'Мятный чай для второго покупателя уже готов.':brewReady?'Мятный чай для второго покупателя готов к сбору.':boiling?'Мятный чай для второго покупателя уже варится.':'Теперь приготовьте мятный чай для второго покупателя самостоятельно.';
             notice('Вы сварили своё первое зелье! '+next);
           }

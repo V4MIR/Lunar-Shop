@@ -2,15 +2,15 @@
   "sourceFiles": {
     "standard": {
       "file": "prototype.html",
-      "sha256Utf8WithLf": "32c1402a345283e06b3895946e490691fe633905b78fb35ba24cf147609ed9c1"
+      "sha256Utf8WithLf": "eac299c1b02a50b528dc79da44bb5c36cdbb76c6d7ff215c78758c6981b53353"
     },
     "stocked": {
       "file": "prototype-stocked.html",
-      "sha256Utf8WithLf": "1a365dae846b5390e1ae282319b169e9789af90c160d54e107ec23e198409847"
+      "sha256Utf8WithLf": "50218556df090e552f2a8b20d378e1b66bed7c3ad5b14b335050911a569abc48"
     },
     "unlocked": {
       "file": "prototype-unlocked.html",
-      "sha256Utf8WithLf": "3037720475dab3a5a25414552691a311ccf33d644f6a7e045fc5f043e79cfe52"
+      "sha256Utf8WithLf": "fb7e90941409a8751be26b544db23c8b1abe17662fbd0638a377a7f2f8f0abe6"
     }
   },
   "newGames": {
@@ -562,7 +562,7 @@
       "description": "Позволяет управлять сном,\nесли принять перед сном.",
       "requiredProgress": 4,
       "baseBrewSeconds": 20,
-      "baseOrderReward": 22,
+      "baseOrderReward": 24,
       "ingredients": {
         "moon_lavender": 2,
         "mist_berry": 1
@@ -576,7 +576,7 @@
       "description": "Позволяет ненадолго увидеть мир\nглазами другого человека.",
       "requiredProgress": 12,
       "baseBrewSeconds": 30,
-      "baseOrderReward": 36,
+      "baseOrderReward": 58,
       "ingredients": {
         "mist_berry": 3,
         "moon_lavender": 2,
@@ -606,7 +606,7 @@
       "description": "Позволяет понимать,\nчто говорят растения.",
       "requiredProgress": 12,
       "baseBrewSeconds": 20,
-      "baseOrderReward": 22,
+      "baseOrderReward": 24,
       "ingredients": {
         "whispering_fern": 2,
         "mintleaf": 2
@@ -620,7 +620,7 @@
       "description": "Помогает понять эмоции\nдругого человека.",
       "requiredProgress": 10,
       "baseBrewSeconds": 30,
-      "baseOrderReward": 36,
+      "baseOrderReward": 38,
       "ingredients": {
         "mist_berry": 2,
         "sunflower": 2,
@@ -635,7 +635,7 @@
       "description": "Позволяет вновь пережить\nсобственное воспоминание.",
       "requiredProgress": 16,
       "baseBrewSeconds": 45,
-      "baseOrderReward": 56,
+      "baseOrderReward": 64,
       "ingredients": {
         "moon_lavender": 3,
         "mist_berry": 2,
@@ -651,7 +651,7 @@
       "description": "Помогает передвигаться\nпочти бесшумно.",
       "requiredProgress": 8,
       "baseBrewSeconds": 20,
-      "baseOrderReward": 22,
+      "baseOrderReward": 30,
       "ingredients": {
         "spring_root": 2,
         "moon_lavender": 2
@@ -665,7 +665,7 @@
       "description": "Позволяет прыгать выше.",
       "requiredProgress": 10,
       "baseBrewSeconds": 30,
-      "baseOrderReward": 36,
+      "baseOrderReward": 44,
       "ingredients": {
         "spring_root": 3,
         "sunflower": 2,
@@ -696,7 +696,7 @@
       "description": "Делает движения\nочень точными.",
       "requiredProgress": 18,
       "baseBrewSeconds": 60,
-      "baseOrderReward": 60,
+      "baseOrderReward": 70,
       "ingredients": {
         "spring_root": 3,
         "mist_berry": 2,
@@ -713,7 +713,7 @@
       "description": "Позволяет понимать\nвсех животных.",
       "requiredProgress": 14,
       "baseBrewSeconds": 30,
-      "baseOrderReward": 36,
+      "baseOrderReward": 48,
       "ingredients": {
         "whispering_fern": 2,
         "mist_berry": 2,
@@ -744,7 +744,7 @@
       "description": "Позволяет предсказать погоду.",
       "requiredProgress": 16,
       "baseBrewSeconds": 30,
-      "baseOrderReward": 36,
+      "baseOrderReward": 44,
       "ingredients": {
         "whispering_fern": 2,
         "moon_lavender": 2,
@@ -760,7 +760,7 @@
       "description": "Позволяет некоторое время\nвидеть в темноте.",
       "requiredProgress": 20,
       "baseBrewSeconds": 45,
-      "baseOrderReward": 56,
+      "baseOrderReward": 68,
       "ingredients": {
         "mist_berry": 3,
         "moon_lavender": 2,
@@ -804,7 +804,7 @@
       "description": "Позволяет пять минут дышать под водой.",
       "requiredProgress": 24,
       "baseBrewSeconds": 45,
-      "baseOrderReward": 56,
+      "baseOrderReward": 58,
       "ingredients": {
         "moon_lavender": 2,
         "moon_dew": 2,
@@ -1228,7 +1228,8 @@
           ],
           "effectsByLevel": [
             "Скидка 10% от 3 шт."
-          ]
+          ],
+          "requiredProgress": 6
         },
         {
           "id": "supplier",
@@ -1240,7 +1241,8 @@
           ],
           "effectsByLevel": [
             "Закупка для партии"
-          ]
+          ],
+          "requiredProgress": 6
         }
       ]
     }

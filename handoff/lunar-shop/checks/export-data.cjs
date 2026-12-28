@@ -97,8 +97,8 @@ async function main() {
           })),
           upgrades: Object.entries(upgradeCatalog).map(([groupId, group]) => ({
             groupId,name:group.label,sprite:group.icon,...(group.lockedAt ? {requiredProgress:group.lockedAt} : {}),
-            items: group.items.map(({id,name,icon,description,prices,effects}) => ({
-              id,name,sprite:icon,description,pricesByLevel:prices,effectsByLevel:effects,
+            items: group.items.map(({id,name,icon,description,prices,effects,lockedAt}) => ({
+              id,name,sprite:icon,description,pricesByLevel:prices,effectsByLevel:effects,...(lockedAt ? {requiredProgress:lockedAt} : {}),
             })),
           })),
           essences: {

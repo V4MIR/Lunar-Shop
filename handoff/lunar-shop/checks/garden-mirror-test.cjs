@@ -23,11 +23,11 @@ for(const f of files)for(const m of fs.readFileSync(f,'utf8').matchAll(/<script[
   const flower='Зеркальный цветок';
   const inspect=()=>p.evaluate(()=>[beds[0].state,beds[0].sample||'',potionCount('spring'),mirrorCount('spring'),potionCount('night'),mirrorCount('night')]);
   const check=async expected=>assert.deepEqual(await inspect(),expected);
-  const restore=async ms=>{await p.reload();if(ms)await advance(ms);await click('Продолжить')};
+  const restore=async ms=>{await p.reload();if(ms)await advance(ms);await click('Продолжить');await p.waitForFunction(()=>activeSlot&&!slotOpening)};
   const confirm=name=>p.locator('.confirm-dialog').getByRole('button',{name,exact:true}).click();
   try{
    await p.clock.install();await p.goto(pathToFileURL(f).href);
-   await click('Новая игра');await click(/^Слот 3/);
+   await click('Новая игра');await click(/^Слот 3/);await p.waitForFunction(()=>activeSlot&&!slotOpening);
    if(std)await click('Начать');
    await go();await click('Посадить');
    assert.equal(await label(flower).count(),Number(all));
@@ -82,8 +82,8 @@ for(const f of files)for(const m of fs.readFileSync(f,'utf8').matchAll(/<script[
     await shot('change');await p.keyboard.press('Escape');
     await restore(46000);await check(['growing','night',98,2,98,2]);await shot('offline');
     assert((await p.locator('.dialog').innerText()).includes('Копий для куба собрано: 1'));
-    await click('Продолжить');await restore(3*60*60*1000);await check(['ready','night',98,2,98,3]);
-    await click('Продолжить');await restore();await check(['ready','night',98,2,98,3]);
+    await click('Продолжить');await p.waitForFunction(()=>activeSlot&&!slotOpening);await restore(3*60*60*1000);await check(['ready','night',98,2,98,3]);
+    await click('Продолжить');await p.waitForFunction(()=>activeSlot&&!slotOpening);await restore();await check(['ready','night',98,2,98,3]);
     await go();await click('Собрать копию');await check(['growing','night',98,2,98,4]);
     await click('Освободить грядку');await confirm('Отмена');await check(['growing','night',98,2,98,4]);
     await click('Освободить грядку');await confirm('Освободить');await check(['empty','',98,2,98,4]);

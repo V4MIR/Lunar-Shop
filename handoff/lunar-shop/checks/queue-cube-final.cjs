@@ -7,7 +7,7 @@ p.on('pageerror',e=>{errors.push(e.message);console.error(e.message)});p.on('req
 for(const t of fs.readFileSync(f,'utf8').match(/<script>([\s\S]*?)<\/script>/g)||[])new Function(t.slice(8,-9));
 await p.clock.install();await p.goto(pathToFileURL(path.resolve(f)).href);
 const click=async(name)=>p.getByRole('button',{name,exact:typeof name==='string'}).first().click(),ev=s=>p.evaluate(s);
-await click('Новая игра');await click(/Слот 1/);
+await click('Новая игра');await click(/Слот 1/);await p.waitForFunction(()=>activeSlot&&!slotOpening);
 if(f==='prototype.html')await click('Начать');
 await ev("fairProject.delivered=2;upgradeLevels.distill_queue=1;upgradeLevels.distill_collect=0; Object.assign(potionStock,{night:8,dream:8,weather:8,sun:8,lunar_essence:0,solar_essence:0})");
 await click('Открыть ЛАБОРАТОРИЯ');await click('Перегонный куб');await click('Перегнать');
@@ -20,23 +20,23 @@ assert.deepEqual(await ev("[startDistillation('solar_essence'),distillQueue.leng
 await click('Открыть очередь куба');await p.getByRole('switch').click();await click('Готово');
 await p.clock.fastForward(25200);
 assert.deepEqual(await ev('[distillBatch,distillReady,distillQueue.length]'),[null,'lunar_essence',4]);
-await p.reload();await click('Продолжить');assert.deepEqual(await ev('[distillAutomation,distillReady,distillQueue.length]'),[false,'lunar_essence',4]);
+await p.reload();await click('Продолжить');await p.waitForFunction(()=>activeSlot&&!slotOpening);assert.deepEqual(await ev('[distillAutomation,distillReady,distillQueue.length]'),[false,'lunar_essence',4]);
 await click('Открыть ЛАБОРАТОРИЯ');await click('Перегонный куб');await click('Открыть очередь куба');await click('Запустить следующую');await p.getByRole('switch').click();await click('Готово');
 await p.clock.fastForward(25200);
 assert.deepEqual(await ev('[finishedDistills,distillBatch.id,distillQueue.length]'),[['lunar_essence','solar_essence'],'solar_essence',2]);
 /*shot*/
 await click(/Собрать эссенции/);assert.deepEqual(await ev('[potionStock.lunar_essence,potionStock.solar_essence,distillReady]'),[1,1,null]);
-await ev("distillBatch.end-=90000;saveGame(Date.now()-90000);activeSlot=null");await p.reload();await click('Продолжить');
+await ev("distillBatch.end-=90000;saveGame(Date.now()-90000);activeSlot=null");await p.reload();await click('Продолжить');await p.waitForFunction(()=>activeSlot&&!slotOpening);
 assert.deepEqual(await ev('[distillBatch,finishedDistills.length,distillQueue.length,potionStock.sun]'),[null,3,0,4]);
 await ev("upgradeLevels.distill_collect=1;advanceProduction(Date.now());saveGame()");
-await p.reload();await click('Продолжить');
+await p.reload();await click('Продолжить');await p.waitForFunction(()=>activeSlot&&!slotOpening);
 assert.deepEqual(await ev('[potionStock.solar_essence,finishedDistills.length]'),[4,0]);
 assert.deepEqual(await ev("potionStock.night=0;[startDistillation('lunar_essence'),potionStock.dream]"),[false,7]);
 await ev("startDistillation('solar_essence');startDistillation('solar_essence');distillBatch.end-=8000000;saveGame(Date.now()-8000000);activeSlot=null");
-await p.reload();await click('Продолжить');
+await p.reload();await click('Продолжить');await p.waitForFunction(()=>activeSlot&&!slotOpening);
 assert.deepEqual(await ev('[potionStock.solar_essence,distillBatch,distillQueue.length]'),[6,null,0]);
 await ev("const old=JSON.parse(localStorage.getItem(activeSlot.key));delete old.finishedDistills;delete old.distillAutomation;delete old.distillQueue;delete old.upgradeLevels.distill_queue;delete old.upgradeLevels.distill_collect;old.distillReady='lunar_essence';localStorage.setItem(activeSlot.key,JSON.stringify(old))");
-await p.reload();await click('Продолжить');
+await p.reload();await click('Продолжить');await p.waitForFunction(()=>activeSlot&&!slotOpening);
 assert.deepEqual(await ev('[distillReady,distillAutomation,distillQueueLimit()]'),['lunar_essence',true,0]);
 await click('Открыть ЛАБОРАТОРИЯ');await click('Перегонный куб');await click('Собрать эссенцию');
 assert.equal(await ev('potionStock.lunar_essence'),2);

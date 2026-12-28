@@ -14,6 +14,7 @@ const fixture=JSON.parse(fs.readFileSync(path.join(__dirname,'04-offline.json'),
       await page.addInitScript(s=>localStorage.setItem('lunar-shop:standard:v1:slot:1',JSON.stringify(s)),snapshot);
       await page.goto(pathToFileURL(path.resolve('prototype.html')).href);
       await page.getByRole('button',{name:'Продолжить',exact:true}).first().click();
+      await page.waitForFunction(()=>activeSlot&&!slotOpening);
       const state=await page.evaluate(()=>[stock,tea,finishedBrews.reduce((n,x)=>n+x.quantity,0),brewQueue.length,...beds.slice(0,2).map(b=>b.state)]);
       assert.deepEqual(state,[15,0,2,0,'ready','ready']);
       assert.deepEqual(errors,[]);

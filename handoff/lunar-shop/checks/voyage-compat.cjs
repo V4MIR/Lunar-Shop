@@ -8,7 +8,7 @@ const {chromium}=require(process.env.PLAYWRIGHT_MODULE || 'playwright');
  p.setDefaultTimeout(4500);p.on('pageerror',e=>errors.push(String(e)));
  const btn=name=>p.getByRole('button',{name,exact:typeof name==='string'}).first(),click=name=>btn(name).click();
  await p.goto(pathToFileURL(f).href);
- await click('Новая игра');await click(/^Слот 3/);
+ await click('Новая игра');await click(/^Слот 3/);await p.waitForFunction(()=>activeSlot&&!slotOpening);
  if(f==='prototype.html'){await click('Начать');await click('Пропустить обучение')}
  for(const variant of ['box','letter','dock','entire']){
   await p.evaluate(variant=>{
@@ -23,7 +23,7 @@ const {chromium}=require(process.env.PLAYWRIGHT_MODULE || 'playwright');
    delete s.mirrorStock;delete s.distillQuantity;
    localStorage.setItem(key,JSON.stringify(s));activeSlot=null
   },variant);
-  await p.reload();await click('Продолжить');
+  await p.reload();await click('Продолжить');await p.waitForFunction(()=>activeSlot&&!slotOpening);
   if(!(await btn('Открыть ЗАКАЗЫ').count()))console.log(f,variant,errors,await p.locator('body').innerText());
   await click('Открыть ЗАКАЗЫ');
   assert.ok(await p.evaluate(()=>distillCapacity()===3&&mirrorUnlocked()));

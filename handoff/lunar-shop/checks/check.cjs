@@ -12,7 +12,7 @@ for (const {file,sha256Utf8WithLf} of Object.values(sourceFiles)) {
   assert.equal(createHash('sha256').update(html,'utf8').digest('hex'),sha256Utf8WithLf,file);
 }
 console.log('SHA-256 OK — три HTML соответствуют UNITY-DATA.json');
-for (const file of ['walkthrough','garden-mirror-test','supplier-batch','queue-cube-final','voyage-compat','offline']) {
+for (const file of ['walkthrough','garden-mirror-test','supplier-batch','queue-cube-final','voyage-compat','offline','regression-ui','regression-spoilers','regression-balance','regression-saves','regression-integration']) {
   console.log('=== '+file+' ===');
   const result = spawnSync(process.execPath,[path.join(__dirname,file+'.cjs')],{cwd:root,env:{...process.env,FINAL:'1'},stdio:'inherit'});
   if (result.error) throw result.error;

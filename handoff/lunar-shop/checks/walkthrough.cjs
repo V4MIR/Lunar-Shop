@@ -36,7 +36,7 @@ for(const m of F.matchAll(/<script[^>]*>([\s\S]*?)<\/script>/g))new vm.Script(m[
   };
   const home=async()=>{for(let i=0;i<8;i++){if(await ev('page==="home"'))return;await hit('Назад')}throw Error('back loop')};
   const inOrders=async()=>{if(await ev('page!=="orders"')){await home();await hit('Открыть ЗАКАЗЫ')}};
-  const reload=async()=>{await home();await click('В главное меню');await click('Продолжить');await click('Открыть ЗАКАЗЫ')};
+  const reload=async()=>{await home();await click('В главное меню');await click('Продолжить');await p.waitForFunction(()=>activeSlot&&!slotOpening);await click('Открыть ЗАКАЗЫ')};
   const waitTool=async e=>fast(await ev(e+'-Date.now()'));
   const brew=async(id)=>{
     assert(await ev('labRecipe==="'+id+'" && labMode==="cauldron"'));
@@ -107,7 +107,7 @@ for(const m of F.matchAll(/<script[^>]*>([\s\S]*?)<\/script>/g))new vm.Script(m[
   };
   try{
    await p.clock.install();await p.goto(pathToFileURL(file).href);
-   await click('Новая игра');await click(/^Слот 1/);await shot('start');await click('Начать');
+   await click('Новая игра');await click(/^Слот 1/);await p.waitForFunction(()=>activeSlot&&!slotOpening);await shot('start');await click('Начать');
    await click('Открыть ИНГРЕДИЕНТЫ');await click('Открыть Сад');await click('Посадить');await click(/^Мятнолист/);
    await fast(20000);await click('Собрать Мятнолист');await click('Назад');await click('Назад');await click('Открыть ЗАКАЗЫ');
    assert.deepEqual(await ev('[coins,stock,tea,orders.length]'),[15,3,0,2]);

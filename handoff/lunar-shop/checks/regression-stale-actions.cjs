@@ -46,7 +46,7 @@ const files=process.argv.length>2?process.argv.slice(2):['prototype.html','proto
   await ev("startPlanting(beds[0],plants[0]);render()");await click(/Отмена посадки/);await click('Освободить');
   assert.equal(await ev('beds[0].state'),'empty');
   // Same stale destructive confirmation for a mirror cycle.
-  await ev("beds[0].plant='mirror_flower';beds[0].sample='sun';startMirrorCycle(beds[0],Date.now());upgradeLevels.gardener=0;render()");
+  await ev("afterFair.completed.add('orchard');beds[0].plant='mirror_flower';beds[0].sample='sun';startMirrorCycle(beds[0],Date.now());upgradeLevels.gardener=0;render()");
   await click('Освободить грядку');await ev('beds[0].end=Date.now()-1;syncProductionClock()');await click('Освободить');
   assert.equal(await ev('beds[0].state'),'ready');
   // Dock fee and displayed stock both change while the dialog is still open; don't rebuild it.

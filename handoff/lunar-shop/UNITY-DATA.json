@@ -2,16 +2,21 @@
   "sourceFiles": {
     "standard": {
       "file": "prototype.html",
-      "sha256Utf8WithLf": "eff9073e81e79a3618654b8ac68ac54d246ec900fd216e9318bfd9923575e371"
+      "sha256Utf8WithLf": "fca4c4ecd6e2376b2cfec7775576a3595277f516044ed9132c2c77701d63896f"
     },
     "stocked": {
       "file": "prototype-stocked.html",
-      "sha256Utf8WithLf": "0c2c34c52a7c0e7675d59d036987746b7dc2f1a34fbdeab7ef54e8b8f46bbf37"
+      "sha256Utf8WithLf": "91aa73e8baef096635838d7b8aacfc4767da9fc601510d29f9b7bcf25522f144"
     },
     "unlocked": {
       "file": "prototype-unlocked.html",
-      "sha256Utf8WithLf": "02c6925f851cfc8406fde4cd86efd22d12b8a47507dbd2710cf64926af1d3e77"
+      "sha256Utf8WithLf": "e5fd3ababe86bcf1ccb3a7a6fecf4e0e70799689c2867bce3b767ca07d8d31d9"
     }
+  },
+  "scriptSha256Utf8WithLf": {
+    "tutorial.js": "7d7f1fc0be54a89a8a457282fc4fee7a5b18cb2d54832ea27c59e60aeaf69758",
+    "sound.js": "c0d0b9ae5c54eb9631eaa8f2b4e0ad2e9759e8149feb435b7d318c10871a6dda",
+    "music.js": "fec6218c494527bd50891f669d201486ab84cb80bb07e452ae86964534c6edd7"
   },
   "newGames": {
     "standard": {
@@ -21,6 +26,11 @@
       "legacyProgress": 0,
       "reputation": 0,
       "availableProgress": 0,
+      "availablePotionIds": [
+        "tea"
+      ],
+      "mirrorUnlocked": false,
+      "distillCapacity": 0,
       "firstDeliveries": [],
       "bedStates": [
         "empty",
@@ -129,6 +139,11 @@
       "legacyProgress": 0,
       "reputation": 0,
       "availableProgress": 0,
+      "availablePotionIds": [
+        "tea"
+      ],
+      "mirrorUnlocked": false,
+      "distillCapacity": 0,
       "firstDeliveries": [],
       "bedStates": [
         "empty",
@@ -237,6 +252,36 @@
       "legacyProgress": 30,
       "reputation": 30,
       "availableProgress": 30,
+      "availablePotionIds": [
+        "sun",
+        "dream",
+        "rainbow",
+        "wind",
+        "forest",
+        "echo",
+        "letter",
+        "cat",
+        "spring",
+        "mighty",
+        "precise",
+        "animal",
+        "bloom",
+        "weather",
+        "night",
+        "tea",
+        "winter_warmth",
+        "underwater_breath",
+        "stone_skin",
+        "fire_ward",
+        "healing_draught",
+        "sight",
+        "ethereal",
+        "breath",
+        "lucid",
+        "legacy"
+      ],
+      "mirrorUnlocked": true,
+      "distillCapacity": 3,
       "firstDeliveries": [
         "rainbow",
         "sun",
@@ -382,6 +427,7 @@
       "name": "Мятнолист",
       "requiredProgress": 0,
       "growSeconds": 20,
+      "baseHarvest": 3,
       "description": "Листья с прохладным ароматом и нежными мятными цветками. Из них готовят мятный чай.",
       "inventorySprite": "Спрайты/Общие/Предметы/harvested_mintleaf.png",
       "sproutSprite": "Спрайты/Сад/Растения/mintleaf_seedling.png",
@@ -392,6 +438,7 @@
       "name": "Солнцецвет",
       "requiredProgress": 2,
       "growSeconds": 45,
+      "baseHarvest": 2,
       "description": "Золотой цветок поворачивается к свету и словно хранит тепло солнечного дня.",
       "inventorySprite": "Спрайты/Общие/Предметы/Ингредиенты/sunflower.png",
       "sproutSprite": "Спрайты/Сад/Растения/seedling_sunflower.png",
@@ -402,6 +449,7 @@
       "name": "Лунная лаванда",
       "requiredProgress": 2,
       "growSeconds": 60,
+      "baseHarvest": 2,
       "description": "Серебристые листья и лиловые цветки особенно благоухают в лунные ночи.",
       "inventorySprite": "Спрайты/Общие/Предметы/Ингредиенты/moon_lavender.png",
       "sproutSprite": "Спрайты/Сад/Растения/seedling_moon_lavender.png",
@@ -412,6 +460,7 @@
       "name": "Туманная ягода",
       "requiredProgress": 2,
       "growSeconds": 90,
+      "baseHarvest": 2,
       "description": "Синеватые ягоды покрываются лёгкой дымкой прохладным утром.",
       "inventorySprite": "Спрайты/Общие/Предметы/Ингредиенты/mist_berry.png",
       "sproutSprite": "Спрайты/Сад/Растения/seedling_mist_berry.png",
@@ -422,6 +471,7 @@
       "name": "Пружинный корень",
       "requiredProgress": 6,
       "growSeconds": 75,
+      "baseHarvest": 2,
       "description": "Закрученный корень упруго распрямляется, если осторожно потянуть за него.",
       "inventorySprite": "Спрайты/Общие/Предметы/Ингредиенты/spring_root.png",
       "sproutSprite": "Спрайты/Сад/Растения/seedling_spring_root.png",
@@ -432,6 +482,7 @@
       "name": "Шепчущий папоротник",
       "requiredProgress": 12,
       "growSeconds": 90,
+      "baseHarvest": 2,
       "description": "Тонкие вайи тихо шелестят, даже когда вокруг нет ветра.",
       "inventorySprite": "Спрайты/Общие/Предметы/Ингредиенты/whispering_fern.png",
       "sproutSprite": "Спрайты/Сад/Растения/seedling_whispering_fern.png",
@@ -442,6 +493,7 @@
       "name": "Камнецвет",
       "requiredProgress": 28,
       "growSeconds": 90,
+      "baseHarvest": 2,
       "description": "Горный цветок с твёрдыми серыми лепестками. Его каменная чашечка удерживает жар даже в кипящем отваре. Чтобы высвободить жар, чашечку нужно раздробить в ступке.",
       "inventorySprite": "Спрайты/Общие/Предметы/Ингредиенты/stoneflower.png",
       "sproutSprite": "Спрайты/Сад/Растения/seedling_stoneflower.png",
@@ -547,7 +599,9 @@
       "group": "mind",
       "description": "Поднимает настроение\nв хмурый день.",
       "requiredProgress": 4,
+      "storyGate": null,
       "baseBrewSeconds": 20,
+      "regularOrder": true,
       "baseOrderReward": 22,
       "ingredients": {
         "sunflower": 2,
@@ -561,7 +615,9 @@
       "group": "mind",
       "description": "Позволяет управлять сном,\nесли принять перед сном.",
       "requiredProgress": 4,
+      "storyGate": null,
       "baseBrewSeconds": 20,
+      "regularOrder": true,
       "baseOrderReward": 24,
       "ingredients": {
         "moon_lavender": 2,
@@ -575,7 +631,9 @@
       "group": "mind",
       "description": "Позволяет ненадолго увидеть мир\nглазами другого человека.",
       "requiredProgress": 12,
+      "storyGate": null,
       "baseBrewSeconds": 30,
+      "regularOrder": true,
       "baseOrderReward": 58,
       "ingredients": {
         "mist_berry": 3,
@@ -590,7 +648,9 @@
       "group": "motion",
       "description": "Ускоряет и делает\nдвижения легче.",
       "requiredProgress": 6,
+      "storyGate": null,
       "baseBrewSeconds": 20,
+      "regularOrder": true,
       "baseOrderReward": 22,
       "ingredients": {
         "mintleaf": 2,
@@ -605,7 +665,9 @@
       "group": "nature",
       "description": "Позволяет понимать,\nчто говорят растения.",
       "requiredProgress": 12,
+      "storyGate": null,
       "baseBrewSeconds": 20,
+      "regularOrder": true,
       "baseOrderReward": 24,
       "ingredients": {
         "whispering_fern": 2,
@@ -619,7 +681,9 @@
       "group": "mind",
       "description": "Помогает понять эмоции\nдругого человека.",
       "requiredProgress": 10,
+      "storyGate": null,
       "baseBrewSeconds": 30,
+      "regularOrder": true,
       "baseOrderReward": 38,
       "ingredients": {
         "mist_berry": 2,
@@ -634,7 +698,9 @@
       "group": "mind",
       "description": "Позволяет вновь пережить\nсобственное воспоминание.",
       "requiredProgress": 16,
+      "storyGate": null,
       "baseBrewSeconds": 45,
+      "regularOrder": true,
       "baseOrderReward": 64,
       "ingredients": {
         "moon_lavender": 3,
@@ -650,7 +716,9 @@
       "group": "motion",
       "description": "Помогает передвигаться\nпочти бесшумно.",
       "requiredProgress": 8,
+      "storyGate": null,
       "baseBrewSeconds": 20,
+      "regularOrder": true,
       "baseOrderReward": 30,
       "ingredients": {
         "spring_root": 2,
@@ -664,7 +732,9 @@
       "group": "motion",
       "description": "Позволяет прыгать выше.",
       "requiredProgress": 10,
+      "storyGate": null,
       "baseBrewSeconds": 30,
+      "regularOrder": true,
       "baseOrderReward": 44,
       "ingredients": {
         "spring_root": 3,
@@ -679,7 +749,9 @@
       "group": "motion",
       "description": "Повышает физическую силу.",
       "requiredProgress": 14,
+      "storyGate": null,
       "baseBrewSeconds": 45,
+      "regularOrder": true,
       "baseOrderReward": 56,
       "ingredients": {
         "spring_root": 3,
@@ -695,7 +767,9 @@
       "group": "motion",
       "description": "Делает движения\nочень точными.",
       "requiredProgress": 18,
+      "storyGate": null,
       "baseBrewSeconds": 60,
+      "regularOrder": true,
       "baseOrderReward": 70,
       "ingredients": {
         "spring_root": 3,
@@ -712,7 +786,9 @@
       "group": "nature",
       "description": "Позволяет понимать\nвсех животных.",
       "requiredProgress": 14,
+      "storyGate": null,
       "baseBrewSeconds": 30,
+      "regularOrder": true,
       "baseOrderReward": 48,
       "ingredients": {
         "whispering_fern": 2,
@@ -727,7 +803,9 @@
       "group": "nature",
       "description": "Заставляет растение\nзацвести ночью.",
       "requiredProgress": 18,
+      "storyGate": null,
       "baseBrewSeconds": 45,
+      "regularOrder": true,
       "baseOrderReward": 56,
       "ingredients": {
         "whispering_fern": 3,
@@ -743,7 +821,9 @@
       "group": "nature",
       "description": "Позволяет предсказать погоду.",
       "requiredProgress": 16,
+      "storyGate": null,
       "baseBrewSeconds": 30,
+      "regularOrder": true,
       "baseOrderReward": 44,
       "ingredients": {
         "whispering_fern": 2,
@@ -759,7 +839,9 @@
       "group": "nature",
       "description": "Позволяет некоторое время\nвидеть в темноте.",
       "requiredProgress": 20,
+      "storyGate": null,
       "baseBrewSeconds": 45,
+      "regularOrder": true,
       "baseOrderReward": 68,
       "ingredients": {
         "mist_berry": 3,
@@ -775,7 +857,9 @@
       "group": "basic",
       "description": "Тёплый чай из свежего мятнолиста.",
       "requiredProgress": 0,
+      "storyGate": null,
       "baseBrewSeconds": 15,
+      "regularOrder": true,
       "baseOrderReward": 9,
       "ingredients": {
         "mintleaf": 2
@@ -788,7 +872,9 @@
       "group": "protection",
       "description": "На час сохраняет тепло тела на морозе.",
       "requiredProgress": 22,
+      "storyGate": null,
       "baseBrewSeconds": 30,
+      "regularOrder": true,
       "baseOrderReward": 36,
       "ingredients": {
         "mintleaf": 2,
@@ -803,7 +889,9 @@
       "group": "protection",
       "description": "Позволяет пять минут дышать под водой.",
       "requiredProgress": 24,
+      "storyGate": null,
       "baseBrewSeconds": 45,
+      "regularOrder": true,
       "baseOrderReward": 58,
       "ingredients": {
         "moon_lavender": 2,
@@ -818,7 +906,9 @@
       "group": "protection",
       "description": "На минуту защищает кожу от порезов и ударов.",
       "requiredProgress": 26,
+      "storyGate": null,
       "baseBrewSeconds": 45,
+      "regularOrder": true,
       "baseOrderReward": 56,
       "ingredients": {
         "spring_root": 2,
@@ -833,7 +923,9 @@
       "group": "protection",
       "description": "На несколько мгновений защищает тело от пламени.",
       "requiredProgress": 28,
+      "storyGate": null,
       "baseBrewSeconds": 45,
+      "regularOrder": true,
       "baseOrderReward": 56,
       "ingredients": {
         "stoneflower_powder": 2,
@@ -848,7 +940,9 @@
       "group": "protection",
       "description": "Останавливает кровотечение и ускоряет заживление свежих ран.",
       "requiredProgress": 30,
+      "storyGate": null,
       "baseBrewSeconds": 60,
+      "regularOrder": true,
       "baseOrderReward": 84,
       "ingredients": {
         "amber_resin_powder": 2,
@@ -863,8 +957,10 @@
       "name": "Звёздное зрение",
       "group": "higher",
       "description": "Выпивший видит сквозь иллюзии и распознаёт замаскированные предметы.",
-      "requiredProgress": 0,
+      "requiredProgress": null,
+      "storyGate": "fairComplete",
       "baseBrewSeconds": 40,
+      "regularOrder": true,
       "baseOrderReward": 150,
       "ingredients": {
         "precision": 1,
@@ -877,8 +973,10 @@
       "name": "Бестелесность",
       "group": "higher",
       "description": "На несколько мгновений выпивший может проходить сквозь стены и другие твёрдые предметы.",
-      "requiredProgress": 0,
+      "requiredProgress": null,
+      "storyGate": "fairComplete",
       "baseBrewSeconds": 45,
+      "regularOrder": true,
       "baseOrderReward": 120,
       "ingredients": {
         "silence": 1,
@@ -891,8 +989,10 @@
       "name": "Личина",
       "group": "higher",
       "description": "На час выпивший принимает облик человека, которого коснулся последним.",
-      "requiredProgress": 0,
+      "requiredProgress": null,
+      "storyGate": "fairComplete",
       "baseBrewSeconds": 45,
+      "regularOrder": true,
       "baseOrderReward": 155,
       "ingredients": {
         "awakening": 1,
@@ -905,8 +1005,10 @@
       "name": "Взгляд в будущее",
       "group": "higher",
       "description": "Выпивший видит события на десять секунд вперёд.",
-      "requiredProgress": 0,
+      "requiredProgress": null,
+      "storyGate": "fairComplete",
       "baseBrewSeconds": 40,
+      "regularOrder": true,
       "baseOrderReward": 135,
       "ingredients": {
         "care": 1,
@@ -919,9 +1021,11 @@
       "name": "Наследие луны",
       "group": "higher",
       "description": "Выпивший может придавать лунному свету форму настоящих предметов.",
-      "requiredProgress": 0,
+      "requiredProgress": null,
+      "storyGate": "voyageComplete",
       "baseBrewSeconds": 60,
-      "baseOrderReward": 465,
+      "regularOrder": false,
+      "baseOrderReward": null,
       "ingredients": {
         "lunar_essence": 1,
         "solar_essence": 1,
@@ -1154,6 +1258,7 @@
       "groupId": "distillery",
       "name": "Куб",
       "sprite": "Спрайты/Лаборатория/distillery_ready_simple.png",
+      "storyGate": "fairComplete",
       "items": [
         {
           "id": "distill_queue",
@@ -1248,6 +1353,7 @@
     }
   ],
   "essences": {
+    "storyGate": "fairComplete",
     "durationSeconds": 25,
     "recipes": [
       {
@@ -1405,6 +1511,7 @@
     }
   },
   "mirror": {
+    "storyGate": "orchardComplete",
     "sprite": "Спрайты/Сад/Растения/mirror_flower.png",
     "seconds": 45,
     "harvestTarget": 3,
@@ -1422,6 +1529,22 @@
       "spring"
     ]
   },
+  "timeReductionPercent": [
+    0,
+    5,
+    10,
+    15,
+    22,
+    30
+  ],
+  "dealBonusPercent": [
+    0,
+    3,
+    6,
+    10,
+    15,
+    20
+  ],
   "orders": {
     "introOrderCount": 4,
     "introPairSize": 2,
@@ -1433,6 +1556,14 @@
       "Садовница Лея",
       "Торговец Савва"
     ],
+    "introBaseRewards": [
+      15,
+      15,
+      9,
+      9
+    ],
+    "largeBonusPercent": 10,
+    "mixedBonusPercent": 15,
     "repeatedTeaOrder": {
       "slotIndex": 0,
       "potionId": "tea",

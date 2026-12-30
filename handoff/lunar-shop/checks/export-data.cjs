@@ -20,6 +20,11 @@ async function main() {
   });
   const files = {};
   const starts = {};
+  const scripts = {};
+  for (const file of ['tutorial.js','sound.js','music.js']) {
+    const source = await fs.readFile(path.join(root,file),'utf8');
+    scripts[file] = createHash('sha256').update(source.replace(/\r\n/g,'\n'),'utf8').digest('hex');
+  }
   let catalog;
   try {
     for (const [id, source, published] of variants) {
@@ -51,6 +56,8 @@ async function main() {
           coins, completedOrders, legacyProgress,
           reputation: reputation(),
           availableProgress: orderProgress(),
+          availablePotionIds: Object.keys(potionData).filter(potionRecipeOpen),
+          mirrorUnlocked: mirrorUnlocked(), distillCapacity:fairProject.delivered===2?distillCapacity():0,
           firstDeliveries: [...completedPotionOrders].sort(),
           bedStates: beds.map(bed => bed.state),
           ingredients: Object.fromEntries(ingredientIds.map(id => [id, ingredientCount(id)])),
@@ -68,7 +75,7 @@ async function main() {
         const crops = plants.map(plant => {
           const {id, name, orders, seconds, icon} = plant;
           return {
-            id, name, requiredProgress: orders, growSeconds: seconds, description: ingredientDescriptions[id],
+            id, name, requiredProgress: orders, growSeconds: seconds, baseHarvest:harvestAmount(id,false,0), description: ingredientDescriptions[id],
             inventorySprite: icon ?? ingredientIcon(id),
             sproutSprite: garden + 'Растения/' + (id === 'mintleaf' ? 'mintleaf_seedling.png' : 'seedling_' + id + '.png'),
             matureSprite: garden + 'Растения/mature_' + id + '.png',
@@ -87,7 +94,10 @@ async function main() {
           })),
           potions: Object.entries(potionData).map(([id, potion]) => ({
             id, name:potion.name, group:potion.group, description:potion.description,
-            requiredProgress:potion.orders, baseBrewSeconds:brewSeconds[id], baseOrderReward:potionRewards[id],
+            requiredProgress:potion.group==='higher'?null:potion.orders,
+            storyGate:potion.group!=='higher'?null:id==='legacy'?'voyageComplete':'fairComplete',
+            baseBrewSeconds:brewSeconds[id], regularOrder:id!=='legacy',
+            baseOrderReward:id==='legacy'?null:potionRewards[id],
             ingredients:recipeCosts[id],sprite:potion.asset ?? common + 'Предметы/Зелья/' + potion.icon,
           })),
           keyDeliveries: progressionGoals.map(goal => ({
@@ -97,20 +107,25 @@ async function main() {
           })),
           upgrades: Object.entries(upgradeCatalog).map(([groupId, group]) => ({
             groupId,name:group.label,sprite:group.icon,...(group.lockedAt ? {requiredProgress:group.lockedAt} : {}),
+            ...(groupId==='distillery'?{storyGate:'fairComplete'}:{}),
             items: group.items.map(({id,name,icon,description,prices,effects,lockedAt}) => ({
               id,name,sprite:icon,description,pricesByLevel:prices,effectsByLevel:effects,...(lockedAt ? {requiredProgress:lockedAt} : {}),
             })),
           })),
           essences: {
-            durationSeconds:distillDuration/1000,
+            storyGate:'fairComplete',durationSeconds:distillDuration/1000,
             recipes:Object.entries(essenceRecipes).map(([id,item]) => ({
               id,name:item.name,description:item.description,inputPotionIds:item.inputs,sprite:item.asset,
             })),
           },
           fair: {routes:fairRoutes,bonusByDelivery:fairBonuses},
           afterFair: {events:afterFairEvents,perks:afterFairPerks,dockOrderBonus,nightRoutes},
-          mirror:{sprite:mirrorFlower,seconds:mirrorCycleSeconds,harvestTarget:mirrorHarvestTarget,samples:[...mirrorSamples()]},
-          orders: {introOrderCount,introPairSize,newPotionPoints,replaceCooldownSeconds:orderReplacementCooldown/1000,customersBySlot:orderCustomers,repeatedTeaOrder:{slotIndex:0,potionId:"tea",quantity:1,ingredients:{mintleaf:repeatTeaMintleaf},baseReward:potionRewards.tea,fromCompletedIntroOrders:introOrderCount}},
+          mirror:{storyGate:'orchardComplete',sprite:mirrorFlower,seconds:mirrorCycleSeconds,harvestTarget:mirrorHarvestTarget,samples:[...mirrorSamples()]},
+          timeReductionPercent:timeReduction,dealBonusPercent:dealBonus,
+          orders: {introOrderCount,introPairSize,newPotionPoints,replaceCooldownSeconds:orderReplacementCooldown/1000,customersBySlot:orderCustomers,
+            introBaseRewards:Array.from({length:introOrderCount},(_,i)=>i<introPairSize?15:potionRewards.tea),
+            largeBonusPercent:10,mixedBonusPercent:15,
+            repeatedTeaOrder:{slotIndex:0,potionId:"tea",quantity:1,ingredients:{mintleaf:repeatTeaMintleaf},baseReward:potionRewards.tea,fromCompletedIntroOrders:introOrderCount}},
           saving: {offlineLimitSeconds:offlineLimit/1000,autoHarvestTarget},
           cropDraw: {plantFoot,seedlingBounds},
           itemDraw: {potionBounds:inventoryPotionBounds,ingredientBounds:inventoryIngredientBounds},
@@ -125,12 +140,8 @@ async function main() {
   } finally {
     await browser.close();
   }
-  assert.ok(catalog.crops.length > 0);
-  assert.ok(catalog.shopItems.length > 0);
-  assert.ok(catalog.grinding.length > 0);
-  assert.ok(catalog.potions.length > 21);
-  assert.ok(catalog.essences.recipes.length > 2);
-  assert.ok(catalog.upgrades.reduce((sum, group) => sum + group.items.length,0) > 16);
+  assert.deepEqual([catalog.crops.length, catalog.shopItems.length, catalog.grinding.length,
+    catalog.potions.length,catalog.essences.recipes.length,catalog.upgrades.flatMap(g=>g.items).length],[7,7,3,26,6,17]);
   assert.equal(starts.standard.visibleOrderCount, 2);
   assert.equal(starts.stocked.visibleOrderCount, 2);
   assert.equal(starts.unlocked.fairDeliveries, 2);
@@ -151,8 +162,12 @@ async function main() {
     await fs.access(path.join(root, essence.sprite));
     for (const input of essence.inputPotionIds) assert.ok(catalog.potions.some(potion => potion.id === input), input);
   }
-  const result = {sourceFiles:files, newGames:starts, ...catalog};
-  await fs.writeFile(path.join(checkedOutHandoff, 'UNITY-DATA.json'), JSON.stringify(result,null,2)+'\n', 'utf8');
+  const result = {sourceFiles:files, scriptSha256Utf8WithLf:scripts, newGames:starts, ...catalog};
+  const output = path.join(checkedOutHandoff, 'UNITY-DATA.json');
+  if(process.env.CHECK_EXPORT==='1'){
+    assert.deepEqual(JSON.parse(JSON.stringify(result)),JSON.parse(await fs.readFile(output,'utf8')),
+      'Каталог Unity расходится с работающим прототипом');
+  }else await fs.writeFile(output, JSON.stringify(result,null,2)+'\n', 'utf8');
 }
 
 main().catch(error => {

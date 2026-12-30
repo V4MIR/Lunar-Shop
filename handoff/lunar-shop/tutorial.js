@@ -104,12 +104,13 @@
     shop:'В магазине можно купить ингредиенты для зелий. Выберите товар и количество.',
     mortar:'В ступке можно измельчать ингредиенты в порошки для зелий.',
     distillery:'В перегонном кубе из двух зелий получается одна эссенция.',
-    supplier:'Поставщик докупит недостающие товары из магазина при запуске партии.',
+    supplier:'Поставщик докупает недостающее сырьё при запуске партии или добавлении в очередь. Цена указана на кнопке.',
     queue:'Пока котёл занят, следующую партию можно поставить в очередь.'
   };
   function update(){
     if(!initialized||!activeSlot)return;
-    if(currentNotice?.dataset.guide && currentNotice.dataset.guide!==page)closeNotice();
+    // Keep an unacknowledged discovery in the slot, not on top of a different screen.
+    if(currentNotice?.dataset.page && currentNotice.dataset.page!==page)closeNotice();
     if(page==='start')return;
     const entries=catalog(), fresh=entries.filter(item=>!known.has(item.key));
     for(const entry of fresh){known.add(entry.key);unread.add(entry.key)}
@@ -157,8 +158,8 @@
       mode==='mortar'||mode==='distillery'?mode:
       mode==='cauldron'&&upgradeLevels.queue?'queue':
       page==='upgrades'&&selectedUpgrade==='supplier'&&upgradeLevels.supplier?'supplier':null;
-    if(tip&&!taught.has(tip)&&legacySaveKey!=='lunar-shop:unlocked:v1'){
-      taught.add(tip);notice(tips[tip]);currentNotice.dataset.guide=page;
+    if(tip&&!taught.has(tip)&&legacySaveKey!=='lunar-shop:unlocked:v1'&&currentNotice?.dataset.guide!==tip){
+      notice(tips[tip]);currentNotice.dataset.guide=tip;
     }
     const pendingNames=[...pendingRecipeUnlocks];
     const extras=fresh.filter(x=>!['mirror_flower','distillery'].includes(x.id)&&['shop','tool','garden'].includes(x.group));
@@ -174,19 +175,20 @@
     }
     queueMicrotask(flush);
   }
-  let bookFrame=0;
-  function confirmBookTip(){
-    bookFrame=0;
+  let guideFrame=0;
+  function confirmGuideTip(){
+    guideFrame=0;
     const toast=currentNotice;
-    if(!activeSlot||page!=='recipes'||!toast?.dataset.bookHelp||taught.has('book')||
+    const tip=toast?.dataset.guide;
+    if(!activeSlot||!tip||toast.dataset.page!==page||taught.has(tip)||
        document.hidden||view.querySelector('.cover'))return;
     const r=toast.getBoundingClientRect(), style=getComputedStyle(toast);
     if(!r.width||!r.height||style.visibility!=='visible')return;
     // Wait for the entrance animation: the middle of the text must be on screen.
     if(Number(style.opacity)<0.7||r.left+r.width/2>=innerWidth||r.top+r.height/2>=innerHeight){
-      bookFrame=requestAnimationFrame(confirmBookTip);return;
+      guideFrame=requestAnimationFrame(confirmGuideTip);return;
     }
-    taught.add('book');saveGame();
+    taught.add(tip);saveGame();
   }
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)queueMicrotask(flush)});
   const noticeReceipts=new WeakMap();
@@ -210,19 +212,21 @@
   function flush(){
     if(!initialized||!activeSlot||document.hidden||view.querySelector('.cover'))return;
     queueReceipt();
+    if(currentNotice?.dataset.guide&&!guideFrame)guideFrame=requestAnimationFrame(confirmGuideTip);
     if(page==='recipes'){
       if(document.hidden||taught.has('book')||afterFair.master||legacySaveKey==='lunar-shop:unlocked:v1')return;
       if(!currentNotice){
-        notice('Выберите зелье, чтобы посмотреть его состав. Точка отмечает новый рецепт.');
-        currentNotice.dataset.guide=page;currentNotice.dataset.bookHelp='1';
+        notice(recipeTab==='essences'?'Выберите эссенцию, чтобы узнать, какие зелья нужны для перегонки. Точка отмечает новый рецепт.':'Выберите зелье, чтобы посмотреть его состав. Точка отмечает новый рецепт.');
+        currentNotice.dataset.guide='book';currentNotice.dataset.bookHelp='1';
+        if(!guideFrame)guideFrame=requestAnimationFrame(confirmGuideTip);
       }
-      if(currentNotice.dataset.bookHelp&&!bookFrame)bookFrame=requestAnimationFrame(confirmBookTip);
       return;
     }
     if(page!=='orders')return;
     if(unread.has('quest/fair')&&!taught.has('fair')&&fairAvailable()){invite();saveGame();return}
     if(!deferred.size||currentNotice)return;
-    const messages=[...deferred];notice(messages.join('\n'));
+    // Keep queued unlocks separate so a long backlog cannot cover the board.
+    const messages=[deferred.values().next().value];notice(messages[0]);
     noticeReceipts.set(currentNotice,{slot:activeSlot.key,messages});queueReceipt();
   }
   function mirrorTip(){
@@ -237,6 +241,9 @@
     if(!r.width||!r.height||r.bottom<=0||r.top>=innerHeight)return;
     if(help.classList.contains('edge-notice')){
       if(view.querySelector('.cover')||getComputedStyle(help).visibility!=='visible')return;
+      if(Number(getComputedStyle(help).opacity)<0.7||r.left+r.width/2>=innerWidth){
+        requestAnimationFrame(confirmMirrorTip);return;
+      }
     }else if(!help.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2)))return;
     taught.add('mirror');saveGame();
   }

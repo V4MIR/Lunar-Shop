@@ -56,6 +56,11 @@
 .dialog.garden-plant-menu button.plant-option{width:246px;height:124px;justify-self:center;padding:12px 15px}
 .viewport[data-page="lab"] .edge-notice{left:24px;right:auto;bottom:205px}
 .viewport[data-page="orders"] .edge-notice{left:24px;right:auto;width:414px}
+/* A full board has no spare lower corner. Keep its goals and actions readable. */
+.viewport[data-page="orders"] .edge-notice.order-header-notice{left:587px;top:6px;bottom:auto;width:788px;min-height:122px;padding:14px 28px;display:grid;place-items:center;font-size:20px;line-height:1.16;animation-name:notice-fade}
+@keyframes notice-fade{from{opacity:0}to{opacity:1}}
+.viewport[data-page="shop"] .edge-notice{left:641px;right:auto;bottom:128px;width:528px}
+.viewport[data-page="upgrades"] .edge-notice{left:146px;right:auto}
 .viewport .edge-notice{pointer-events:none;cursor:default}
 .garden-plant-menu .plant-option img{width:66px;height:76px}
 .garden-plant-menu .plant-option span{min-width:0;overflow-wrap:break-word}
@@ -618,10 +623,15 @@ function showDockOrders(){
  appendDockOrders(pane,close);
  framedConfirmAction(pane,'Закрыть',close);
 }
+function remainingFairHelp(){
+ if(afterFair.completed.has('crossing'))return 'Помогите Лее';
+ if(afterFair.completed.has('orchard'))return 'Помогите Савве';
+ return 'Помогите Савве и Лее';
+}
 function showAfterFairEvents(){
  if(fairProject.delivered!==2||nightAvailable()||legacyAvailable())return;
  const {pane,close}=framedAutomationDialog('После ярмарки','fair-dialog');
- const intro=document.createElement('p');intro.textContent='Помогите Савве и Лее.';pane.append(intro);
+ const intro=document.createElement('p');intro.textContent=remainingFairHelp()+'.';pane.append(intro);
  for(const [key,event] of Object.entries(afterFairEvents)){
   const done=afterFair.completed.has(key);
   const section=document.createElement('section');section.className='fair-route';
@@ -684,8 +694,8 @@ function drawDistillationControls(){
   if(locked)txt('Количество: '+quantity,1318,476,264,48,20);
   else labQuantity(quantity,1318,476,capacity,value=>{distillQuantity=value;saveGame();render()});
  }
- drawLabIngredients(recipe.inputs.map(id=>[id,quantity]),id=>potionData[id].name,distillInputCount,drawPotionIcon,(id,y,rowHeight,missing)=>{
-  labIngredientAction('К рецепту',potionData[id].name,y,rowHeight,()=>{
+ drawLabIngredients(recipe.inputs.map(id=>[id,quantity]),id=>potionData[id].name,distillInputCount,drawPotionIcon,(id,link)=>{
+  link('К рецепту',missing=>{
    rememberRoute();labMode='cauldron';labRecipe=id;brewQuantity=Math.min(brewCapacity(),missing);render();
   });
  },locked);
@@ -900,7 +910,7 @@ function recipeHint(p){
  if(p.group!=='higher')return unlockHint(p.orders);
  if(!fairAvailable())return unlockHint(Math.min(...Object.values(fairRoutes).map(route=>fairThreshold(route.deliveries[0]))));
  if(fairProject.delivered<2)return 'Завершите Лунную ярмарку.';
- return p===potionData.legacy?(nightAvailable()?'Завершите «Ночной рейс».':'Помогите Савве и Лее после ярмарки.'):'Завершите Лунную ярмарку.';
+ return p===potionData.legacy?(nightAvailable()?'Завершите «Ночной рейс».':remainingFairHelp()+' после ярмарки.'):'Завершите Лунную ярмарку.';
 }
 function legacyDialog(){
  if(!legacyAvailable())return;
@@ -1208,7 +1218,7 @@ function drawReputationPlaque(){
  const {points,threshold,remaining,goal,plantsNext}=nextReputationUnlock();
  const requested=goal&&orders.find(order=>order.goal===goal.orders);
  const label='Репутация: '+points;
- const status=threshold===null?(potionRecipeOpen('legacy')?'Все рецепты зелий открыты':nightAvailable()?'Завершите «Ночной рейс»':fairProject.delivered===2?'Помогите Савве и Лее':'Завершите ярмарку'):remaining?(plantsNext?'До новых растений: ':'До рецептов: ')+remaining+' очк.':requested?'Сдайте зелье «'+potionData[requested.id].name+'»':'Какие зелья сдать?';
+ const status=threshold===null?(potionRecipeOpen('legacy')?'Все рецепты зелий открыты':nightAvailable()?'Завершите «Ночной рейс»':fairProject.delivered===2?remainingFairHelp():'Завершите ярмарку'):remaining?(plantsNext?'До новых растений: ':'До рецептов: ')+remaining+' очк.':requested?'Сдайте зелье «'+potionData[requested.id].name+'»':'Какие зелья сдать?';
  const x=159,y=29,width=412,height=width*368/2172;
  sprite(orderSprites+'order_objective_panel.png',x,y,width,height);
  txt(label,x+12,y+6,width-24,32,25);
@@ -1268,10 +1278,14 @@ function closeNotice(){
 function notice(message){
  closeNotice();
  const toast=document.createElement('div');
- toast.className='edge-notice'; toast.setAttribute('role','status');
+ toast.className='edge-notice';toast.dataset.page=page;toast.setAttribute('role','status');
  toast.addEventListener('animationend',()=>{toast.style.animation='none'},{once:true});
  currentNotice=toast; view.append(toast);
  toast.textContent=message;
+ if(page==='orders'){
+  const goalBottom=684+(orders.length-3)*151+940*368/2172;
+  if(toast.offsetHeight>1060-goalBottom)toast.classList.add('order-header-notice');
+ }
  addPanelFrame(toast,common+'Интерфейс/notification_panel.png',[245,230],[43,40],[85,114,2004,494]);
  resumeNotice();
 }
@@ -1402,10 +1416,12 @@ function shopPage(){
   const quantity=shopQuantity,total=ingredientCost(item,quantity);
   txt('Количество',1290,685,440,38,23);
   upgradeIcon(common+'Интерфейс/quantity_minus.png',1330,727,70,70);
-  click(1330,727,70,70,'−',()=>{shopQuantity=Math.max(1,shopQuantity-1);render()});
+  const minus=click(1330,727,70,70,'−',()=>{shopQuantity=Math.max(1,shopQuantity-1);render()});
+  minus.dataset.repeatable='';minus.disabled=quantity<=1;
   txt(String(quantity),1410,735,190,50,26);
   upgradeIcon(common+'Интерфейс/quantity_plus.png',1605,727,70,70);
-  click(1605,727,70,70,'+',()=>{shopQuantity=Math.min(999,shopQuantity+1);render()});
+  const plus=click(1605,727,70,70,'+',()=>{shopQuantity=Math.min(999,shopQuantity+1);render()});
+  plus.dataset.repeatable='';plus.disabled=quantity>=999;
   sprite(upgrades+'upgrade_buy_button.png',1340,810,340,129);
   txt('Купить за',1370,840,150,65,24,'#fff9e9');txt(String(total),1520,840,65,65,24,'#fff9e9');
   upgradeIcon(common+'Предметы/coin_large.png',1590,850,45,45);
@@ -1443,8 +1459,9 @@ function drawMirrorBed(bed,i,x,y){
  }else gardenProgress(bed,x,y,'Копия через ');
  const change=smallAction('Сменить образец',x+13,y+282,222,()=>mirrorMenu(bed),true,50);
  change.id=bed.state==='ready'?'mirror-change':key;
+ const stillCurrent=currentPlanting(bed);
  const remove=smallAction('Освободить',x+246,y+282,181,()=>{
-  const stillCurrent=currentPlanting(bed);
+  if(!confirmPlanting(stillCurrent)){render();return}
   dialog('Освободить грядку? Образец и несобранная копия пропадут. Собранные копии останутся, цветок можно посадить снова.',[
    ['Отмена'],['Освободить',()=>{if(confirmPlanting(stillCurrent))clearMirrorBed(bed);saveGame();render();document.getElementById(key)?.focus({preventScroll:true})}]
   ]);
@@ -1472,8 +1489,9 @@ function gardenPage(){sprite(garden+'Фоны/garden_background_earth.png',0,0,1
   }
  }else{
   gardenProgress(b,x,y,'Растёт: ');
-  const cancel=smallAction('Отмена',x+148,y+282,144,()=>{
    const stillCurrent=currentPlanting(b);
+  const cancel=smallAction('Отмена',x+148,y+282,144,()=>{
+    if(!confirmPlanting(stillCurrent)){render();return}
    dialog('Освободить грядку и потерять посадку?',[['Отмена'],['Освободить',()=>{if(confirmPlanting(stillCurrent))clearMirrorBed(b);render()}]]);
   });
   cancel.setAttribute('aria-label','Отмена посадки: '+plant.name);
@@ -1613,8 +1631,8 @@ function renderPotionCatalog(){
  let keys=visiblePotionIds(group);
  keys.forEach((key,i)=>{let p=potionData[key],open=potionRecipeOpen(key),x=20+i*199,cy=y+58;
  sprite(common+'Интерфейс/'+(key===selectedPotion?'slot_selected.png':'slot.png'),x,cy,176,200);
- drawCatalogPotion(p,open,x+20,cy+8,136,132);
- txt(open?p.name:'???',x+4,cy+146,168,49,21).classList.add('item-label');click(x,cy,176,200,open?p.name:'Неизвестное зелье',()=>{selectedPotion=key;render()});
+ drawCatalogPotion(p,open,x+20,cy+8,136,126);
+ txt(open?p.name:'???',x+4,cy+135,168,51,21).classList.add('item-label');click(x,cy,176,200,open?p.name:'Неизвестное зелье',()=>{recipeScroll=scroll.scrollTop;selectedPotion=key;render()});
  });});
  drawTarget=view;
  const trackY=242,trackHeight=718,thumbHeight=80,travel=trackHeight-thumbHeight;
@@ -1628,7 +1646,7 @@ function renderPotionCatalog(){
  detailHeading(open?p.name:'Неизвестное зелье',1290,164,465);
  drawCatalogPotion(p,open,1390,260,265,245);
  sprite(common+'Интерфейс/description_divider.png',1320,510,405,35);
- if(open){txt(p.description,1305,550,435,70,23);txt('Рецепт',1305,632,435,42,27);let ingredients=Object.entries(recipeCosts[selectedPotion]),slot=82,start=1522.5-ingredients.length*slot/2;ingredients.forEach(([id,amount],i)=>{let x=start+i*slot;drawIngredient(id,x+5,700,72,80);txt('× '+amount,x,784,slot,34,26);click(x,700,slot,114,ingredientName(id),()=>notice(ingredientName(id)))})}
+ if(open){txt(p.description,1295,548,455,79,22).style.lineHeight='1.16';txt('Рецепт',1305,632,435,42,27);let ingredients=Object.entries(recipeCosts[selectedPotion]),slot=82,start=1522.5-ingredients.length*slot/2;ingredients.forEach(([id,amount],i)=>{let x=start+i*slot;drawIngredient(id,x+5,700,72,80);txt('× '+amount,x,784,slot,34,26);click(x,700,slot,114,ingredientName(id),()=>notice(ingredientName(id)))})}
  else txt(recipeHint(p),1300,580,445,145,22)
 }
 function renderEssenceCatalog(){
@@ -1639,9 +1657,9 @@ function renderEssenceCatalog(){
   const x=205+(index%5)*199,y=280+Math.floor(index/5)*235;
   const open=fairProject.delivered===2;
   sprite(common+'Интерфейс/'+(id===selectedEssence?'slot_selected.png':'slot.png'),x,y,176,200);
-  const icon=open?drawPotionIcon(id,x+20,y+14,136,119):upgradeIcon(hiddenArt,x+20,y+14,136,119);
+  const icon=open?drawPotionIcon(id,x+20,y+10,136,106):upgradeIcon(hiddenArt,x+20,y+10,136,106);
   if(open)icon.classList.add('inventory-essence-cell');else icon.style.opacity='.75';
-  txt(open?item.name:'???',x+4,y+146,168,49,21).classList.add('item-label');
+  txt(open?item.name:'???',x+4,y+119,168,65,20).classList.add('item-label');
   click(x,y,176,200,open?item.name:'Неизвестная эссенция',()=>{selectedEssence=id;render()});
  });
  const item=essenceRecipes[selectedEssence],open=fairProject.delivered===2;
@@ -1650,7 +1668,7 @@ function renderEssenceCatalog(){
  if(open)icon.classList.add('inventory-essence-detail');else icon.style.opacity='.75';
  sprite(common+'Интерфейс/description_divider.png',1320,510,405,35);
  if(!open){txt('Завершите Лунную ярмарку.',1300,580,445,115,22);return}
- txt(item.description,1305,550,435,70,23);txt('Рецепт',1305,632,435,42,27);
+ txt(item.description,1295,548,455,79,22).style.lineHeight='1.16';txt('Рецепт',1305,632,435,42,27);
  item.inputs.forEach((id,index)=>{
   const x=1430+index*180;
   drawPotionIcon(id,x,695,110,110);
@@ -1698,10 +1716,11 @@ function collectBrews(offline=false){
  }
  finishedBrews.length=0;brewReady=false;
 }
+function mortarCapacity(){return upgradeLevels.mortar_capacity?6:3}
 function mortarBatchLimit(ingredient){
  const recipe=grindRecipes[ingredient];
  if(!recipe||orderProgress()<recipe.orders)return 0;
- const capacity=upgradeLevels.mortar_capacity?6:3;
+ const capacity=mortarCapacity();
  const canSupply=upgradeLevels.supplier&&shopItems.some(item=>item.id===ingredient&&orderProgress()>=item.orders);
  return canSupply?capacity:Math.min(capacity,ingredientCount(ingredient));
 }
@@ -1862,7 +1881,13 @@ function drawLabIngredients(ingredients,getName,getCount,drawIcon,onMissing,rese
    amountLabel.style.height='29px';
    txt('копий: '+mirrorCount(id),1432,y+27,92,21,16,'#39571e');
   }
-  if(!reserved&&have<needed)onMissing(id,y,rowHeight,needed-have);
+  if(!reserved&&have<needed)onMissing(id,(label,action)=>{
+   labIngredientAction(label,getName(id),y,rowHeight,()=>{
+    // Auto-collection may have reduced or covered the shortage during the press.
+    const remaining=needed-getCount(id);
+    if(remaining>0)action(remaining);else render();
+   });
+  });
  });
 }
 function primaryAction(title,label,x,y,width,height,disabled,onClick,purchaseText){
@@ -2033,11 +2058,9 @@ function laboratory(){
    if(working)txt('Количество: '+quantity,1318,476,264,48,20);
    else labQuantity(quantity,1318,476,brewCapacity(),value=>{brewQuantity=value;render()});
   }
-  drawLabIngredients(ingredients,ingredientName,ingredientCount,drawIngredient,(id,y,rowHeight,missing)=>{
-   if(working)return;
-   const link=(text,action)=>labIngredientAction(text,ingredientName(id),y,rowHeight,action);
+  drawLabIngredients(ingredients,ingredientName,ingredientCount,drawIngredient,(id,link)=>{
    if(Object.hasOwn(essenceRecipes,id)){
-    link('К кубу',()=>{rememberRoute();labMode='distillery';distillRecipe=id;distillQuantity=Math.min(distillCapacity(),missing);render()});
+    link('К кубу',missing=>{rememberRoute();labMode='distillery';distillRecipe=id;distillQuantity=Math.min(distillCapacity(),missing);render()});
     return;
    }
    const plant=plants.find(item=>item.id===id);
@@ -2045,10 +2068,10 @@ function laboratory(){
    if(plant&&orderProgress()>=plant.orders){
     link('Вырастить в саду',()=>{rememberRoute();page='garden';render()});
    }else if(shopItem&&orderProgress()>=shopItem.orders){
-    link('Купить в магазине',()=>{rememberRoute();shopSelected=id;shopQuantity=missing;page='shop';render()});
+    link('Купить в магазине',missing=>{rememberRoute();shopSelected=id;shopQuantity=missing;page='shop';render()});
    }else if(id in groundStock){
     const source=Object.keys(grindRecipes).find(ingredient=>grindRecipes[ingredient].id===id);
-    link('Измельчить в ступке',()=>{rememberRoute();labMode='mortar';grindIngredient=source;requestedPowder=missing;render()});
+    link('Измельчить в ступке',missing=>{rememberRoute();labMode='mortar';grindIngredient=source;requestedPowder=missing;render()});
    }
   },working);
   if(working&&displayed!==labRecipe)txt('Следующий выбор: '+potionData[labRecipe].name,1190,898,520,48,20);
@@ -2340,11 +2363,13 @@ function fulfillOrder(index,order){
   ensureOrders();
   return true;
  }
+ // Fill a newly unlocked goal first so the random slot can avoid its potion.
+ if(index>1)syncProgressOrder();
  orders[index]=nextOrder(index,[],items.map(item=>item.id));
  if(unlocked.length){
   for(let i=1;i<orders.length;i++)if(orders[i].id==='tea')orders[i]=nextOrder(i);
  }
- syncProgressOrder();
+ if(index<=1)syncProgressOrder();
  return true;
 }
 function ordersPage(){
@@ -2373,7 +2398,7 @@ function ordersPage(){
   txt(caption,275,y+8,380,34,22,order.goal?'#485720':'#63452a').style.justifyContent='flex-start';
   const orderLabel=order.type==='mixed'?'Смешанный × '+orderItems(order).reduce((sum,item)=>sum+item.quantity,0):alchemicalItem(id).name+' × '+quantity+(leaves?' + мятнолист × '+leaves:'');
   txt(orderLabel,275,y+41,380,55,leaves?21:27).style.justifyContent='flex-start';
-  txt(status,665,y+30,200,53,23,enough?'#3d571a':'#8d2f21');
+  txt(status,665,y+26,200,60,23,enough?'#3d571a':'#8d2f21');
   upgradeIcon(common+'Предметы/coin_large.png',889,y+35,42,42);
   txt(String(orderReward(order)),938,y+27,62,56,26);
   click(145,y,940,112,customer+' · '+orderLabel+' · '+status,()=>{orderSelected=index;render()});
@@ -2405,22 +2430,27 @@ function ordersPage(){
  }
  const order=orders[orderSelected], {id,quantity,customer}=order, potion=alchemicalItem(id);
  const items=orderItems(order), enough=orderReady(order), reward=orderReward(order);
- const neededItem=items.find(entry=>potionCount(entry.id)<entry.quantity)||items[0];
- const needsDistillation=Object.hasOwn(essenceRecipes,neededItem.id);
+ const firstMissing=()=>items.find(entry=>potionCount(entry.id)<entry.quantity);
+ const initialMissing=firstMissing();
+ const needsDistillation=Object.hasOwn(essenceRecipes,(initialMissing||items[0]).id);
  const leaves=teaOrderLeaves(order), needsLeaves=leaves>ingredientCount('mintleaf');
  if(needsLeaves)smallAction('В сад',1550,915,200,()=>{
+  if(ingredientCount('mintleaf')>=leaves){render();return}
   if(typeof rememberRoute==='function')rememberRoute();else gardenPrevious='orders';
   page='garden';render();
  },true,62);
  smallAction(needsDistillation?'К кубу':'К рецепту',needsLeaves?1320:1430,915,215,()=>{
+  const missing=firstMissing();
+  if(initialMissing&&!missing){render();return}
+  const neededItem=missing||items[0];
   rememberRoute();
   labOrder=order;
-  labMode=needsDistillation?'distillery':'cauldron';
-  if(needsDistillation){
+  if(Object.hasOwn(essenceRecipes,neededItem.id)){
+   labMode='distillery';
    distillRecipe=neededItem.id;
    distillQuantity=Math.min(distillCapacity(),Math.max(1,neededItem.quantity-potionCount(neededItem.id)));
   }
-  else{labRecipe=neededItem.id;brewQuantity=Math.min(brewCapacity(),Math.max(1,neededItem.quantity-potionCount(neededItem.id)))}
+  else{labMode='cauldron';labRecipe=neededItem.id;brewQuantity=Math.min(brewCapacity(),Math.max(1,neededItem.quantity-potionCount(neededItem.id)))}
   page='lab';render();
  },true,62);
  detailHeading(customer,1295,162,490);
@@ -2521,7 +2551,7 @@ function inventory(){
    const count=txt(String(item.copies),x+38,y+135,50,26,19,'#39571e');
    count.style.justifyContent='flex-start';
   }
-  click(x,y,164,165,'Выбрать: '+item.name,()=>{selected=item.id;render()});
+  click(x,y,164,165,'Выбрать: '+item.name,()=>{inventoryPage=scroll.scrollTop;selected=item.id;render()});
  }
  drawTarget=view;
  const trackY=241,trackHeight=740,thumbHeight=80,travel=trackHeight-thumbHeight;
@@ -2536,7 +2566,7 @@ function inventory(){
  let dragOffset=0;
  thumb.onpointerdown=e=>{e.preventDefault();const scale=view.getBoundingClientRect().width/1920;dragOffset=(e.clientY-thumb.getBoundingClientRect().top)/scale;thumb.setPointerCapture(e.pointerId)};
  thumb.onpointermove=e=>{if(!thumb.hasPointerCapture(e.pointerId))return;const rect=view.getBoundingClientRect(),scale=rect.width/1920,pos=(e.clientY-rect.top)/scale-dragOffset-trackY;scroll.scrollTop=Math.max(0,Math.min(1,pos/travel))*(scroll.scrollHeight-scroll.clientHeight);syncInventoryScrollbar()};
- layoutMap={from:145,to:1240,scale:1};let item=items.find(item=>item.id===selected);if(item){detailHeading(item.name,190,246,460);if(item.id==='rainbow_powder')drawIngredient(item.id,244,368,350,285);else if(item.crop){if(item.id==='tea')proportionalCrop(item.icon,244,368,350,285,item.crop);else sprite(item.icon,244,368,350,285,item.crop)}else if(item.id.startsWith('potion_')&&Object.hasOwn(essenceRecipes,item.id.slice(7)))drawPotionIcon(item.id.slice(7),244,368,350,285).classList.add('inventory-essence-detail');else if(tab==='potions')proportionalCrop(item.icon,244,393,350,235,inventoryPotionBounds[item.icon.split('/').at(-1)]);else upgradeIcon(item.icon,244,368,350,285);sprite(common+'Интерфейс/description_divider.png',205,693,430,46);txt(item.description||ingredientDescriptions[item.id]||'',200,746,440,125,23);txt('Количество: '+item.count,205,879,365,55,24);if(tab==='potions'&&item.copies)txt('Копий для куба: '+item.copies,205,925,365,35,21,'#39571e')}else txt('Выберите предмет',200,421,450,80,30);
+ layoutMap={from:145,to:1240,scale:1};let item=items.find(item=>item.id===selected);if(item){detailHeading(item.name,190,246,460);if(item.id==='rainbow_powder')drawIngredient(item.id,244,368,350,285);else if(item.crop){if(item.id==='tea')proportionalCrop(item.icon,244,368,350,285,item.crop);else sprite(item.icon,244,368,350,285,item.crop)}else if(item.id.startsWith('potion_')&&Object.hasOwn(essenceRecipes,item.id.slice(7)))drawPotionIcon(item.id.slice(7),244,368,350,285).classList.add('inventory-essence-detail');else if(tab==='potions')proportionalCrop(item.icon,244,393,350,235,inventoryPotionBounds[item.icon.split('/').at(-1)]);else upgradeIcon(item.icon,244,368,350,285);sprite(common+'Интерфейс/description_divider.png',205,693,430,46);txt(item.description||ingredientDescriptions[item.id]||'',190,737,460,142,22).style.lineHeight='1.18';txt('Количество: '+item.count,205,879,365,55,24);if(tab==='potions'&&item.copies)txt('Копий для куба: '+item.copies,205,925,365,35,21,'#39571e')}else txt(items.length?'Выберите предмет':tab==='crops'?'Пока нет ингредиентов':tab==='potions'?'Пока нет зелий':'Пока нет эссенций',200,421,450,80,30);
  if(item&&item.count>0){sprite(inv+'delete_button.png',574,876,72,72);click(574,876,72,72,'Удалить '+item.name,()=>{dialog('Удалить одну единицу выбранного предмета?',[['Отмена'],['Удалить',()=>{if(item.id==='tea')tea--;else if(item.id.startsWith('potion_'))potionStock[item.id.slice(7)]--;else changeIngredient(item.id,-1);selected=false;render()}]])})}layoutMap=null;back();hud(false)
 }
 function render(){
@@ -2600,6 +2630,8 @@ const legacySaveKey = 'lunar-shop:unlocked:v1';
 let lastSave = null,saveWarningShown=false;
 let slotOpening=false,releaseSlotLock=null,slotErrorMessage='';
 let lastProductionWall=null,lastProductionMonotonic=null,clockCatchup=false;
+// Time spent in the open menu is observable, unlike time before this page loaded.
+let menuWall=Date.now(),menuMonotonic=performance.now(),menuFreeze=null;
 function unlockSlot(){
  const release=releaseSlotLock;releaseSlotLock=null;release?.();
 }
@@ -2663,29 +2695,48 @@ function slotExtras(key,number){
  if(number===1)keys.push(legacySaveKey);
  return keys.map(k=>[k,localStorage.getItem(k)]);
 }
+const retiredRecipes={clear_sight:{sunflower:2,mintleaf:2},steady_grip:{spring_root:2,sunflower:1,rainbow_powder:1}};
 function validSlotState(s){
  const record=value=>value!==null&&typeof value==='object'&&!Array.isArray(value);
  const count=value=>Number.isSafeInteger(value)&&value>=0;
- const known=id=>Object.hasOwn(potionData,id)||['clear_sight','steady_grip'].includes(id);
+ const member=(catalog,id)=>typeof id==='string'&&Object.hasOwn(catalog,id);
+ const removed=id=>member(retiredRecipes,id);
+ const known=id=>member(potionData,id)||removed(id);
  const positive=(n,max)=>count(n)&&n>0&&n<=max;
  const timestamp=n=>Number.isFinite(n)&&Math.abs(n)<=8640000000000000;
- const ingredient=id=>id==='mintleaf'||plants.some(p=>p.id===id)||shopItems.some(p=>p.id===id)||Object.hasOwn(groundStock,id)||Object.hasOwn(essenceRecipes,id);
+ const ingredient=id=>id==='mintleaf'||plants.some(p=>p.id===id)||shopItems.some(p=>p.id===id)||member(groundStock,id)||member(essenceRecipes,id);
  const costs=rows=>Array.isArray(rows)&&rows.length>0&&new Set(rows.map(row=>Array.isArray(row)?row[0]:null)).size===rows.length&&
   rows.every(row=>Array.isArray(row)&&row.length===2&&ingredient(row[0])&&positive(row[1],100));
  const brew=batch=>record(batch)&&known(batch.recipe)&&positive(batch.quantity,3);
- const grind=batch=>record(batch)&&Object.hasOwn(grindRecipes,batch.ingredient)&&positive(batch.quantity,6);
+ const grind=batch=>record(batch)&&member(grindRecipes,batch.ingredient)&&positive(batch.quantity,6);
  const sameCosts=(rows,expected)=>costs(rows)&&rows.length===expected.length&&expected.every(([id,n])=>rows.some(row=>row[0]===id&&row[1]===n));
- const removed=id=>['clear_sight','steady_grip'].includes(id);
  const queuedBrew=batch=>brew(batch)&&(removed(batch.recipe)?
-  (batch.costs===undefined||costs(batch.costs)):s.upgradeScale===5?sameCosts(batch.costs,brewCosts(batch.recipe,batch.quantity)):costs(batch.costs));
+  (batch.costs===undefined||sameCosts(batch.costs,Object.entries(retiredRecipes[batch.recipe]).map(([id,n])=>[id,n*batch.quantity]))):
+  s.upgradeScale===5?sameCosts(batch.costs,brewCosts(batch.recipe,batch.quantity)):costs(batch.costs));
  const queuedGrind=batch=>grind(batch)&&sameCosts(batch.costs,[[batch.ingredient,batch.quantity]]);
- const distillId=id=>Object.hasOwn(essenceRecipes,id);
- const distillQuantityValid=batch=>positive(batch.quantity,3)||(s.upgradeScale!==5&&batch.quantity===undefined);
+ const distillId=id=>member(essenceRecipes,id);
+ const earned=key=>legacySaveKey==='lunar-shop:unlocked:v1'||s.afterFair?.master===true||
+  (s.afterFair?.route===key&&s.afterFair.done===true)||s.afterFair?.completed?.includes(key);
+ const distillQuantityValid=batch=>positive(batch.quantity,earned('crossing')?3:1)||(s.upgradeScale!==5&&batch.quantity===undefined);
  const queuedDistill=batch=>record(batch)&&distillId(batch.id)&&distillQuantityValid(batch)&&
-  (batch.inputs===undefined||Array.isArray(batch.inputs)&&batch.inputs.length===essenceRecipes[batch.id].inputs.length&&
+  (s.upgradeScale!==5&&batch.inputs===undefined||Array.isArray(batch.inputs)&&batch.inputs.length===essenceRecipes[batch.id].inputs.length&&
    essenceRecipes[batch.id].inputs.every(id=>batch.inputs.includes(id)))&&
-  (batch.copies===undefined||record(batch.copies)&&Object.entries(batch.copies).every(([id,n])=>essenceRecipes[batch.id].inputs.includes(id)&&count(n)&&n<=(batch.quantity||1)));
- if(!record(s)||!Number.isFinite(new Date(s.savedAt).getTime())||!Number.isFinite(s.savedAt))return false;
+  (s.upgradeScale!==5&&batch.copies===undefined||record(batch.copies)&&
+   Object.keys(batch.copies).length===essenceRecipes[batch.id].inputs.length&&
+   essenceRecipes[batch.id].inputs.every(id=>count(batch.copies[id])&&batch.copies[id]<=(batch.quantity||1)));
+ if(!record(s)||!timestamp(s.savedAt)||s.upgradeScale!==undefined&&!positive(s.upgradeScale,5))return false;
+ if(s.orderReplacementReadyAt!==undefined&&!timestamp(s.orderReplacementReadyAt))return false;
+ if([s.legacyProgress,s.reputationBase].some(value=>value!==undefined&&!count(value)))return false;
+ if(typeof s.boiling!=='boolean'||[s.brewAutomation,s.grindAutomation,s.distillAutomation,s.gardenAutomation?.harvest,s.gardenAutomation?.replant]
+    .some(flag=>flag!==undefined&&typeof flag!=='boolean')||s.gardenAutomation!==undefined&&!record(s.gardenAutomation))return false;
+ if(s.fairProject!=null&&(!record(s.fairProject)||![0,1,2].includes(s.fairProject.delivered)||
+    ((s.fairProject.route!=null||s.fairProject.delivered===1)&&!member(fairRoutes,s.fairProject.route))))return false;
+ if(s.afterFair!=null){
+  const a=s.afterFair;
+  if(!record(a)||a.route!=null&&!member(afterFairEvents,a.route)||a.voyage!=null&&!member(nightRoutes,a.voyage)||
+     [a.master,a.done,a.sailed].some(flag=>flag!==undefined&&typeof flag!=='boolean')||
+     [a.completed,a.used,a.practiced].some(list=>list!==undefined&&(!Array.isArray(list)||!list.every(id=>member(afterFairEvents,id)))))return false;
+ }
  if(![s.coins,s.stock,s.tea,s.completedOrders].every(count))return false;
  if(![s.potionStock,s.cropStock,s.purchasedIngredients,s.upgradeLevels].every(map=>record(map)&&Object.values(map).every(count)))return false;
  if([s.groundStock,s.mirrorStock].some(map=>map!==undefined&&(!record(map)||!Object.values(map).every(count))))return false;
@@ -2693,20 +2744,45 @@ function validSlotState(s){
   if((s.upgradeLevels[item.id]||0)>item.prices.length)return false;
  }
  if(![s.beds,s.brewQueue,s.finishedBrews,s.grindQueue,s.finishedGrinds,s.orders,s.completedPotionOrders,s.pendingRecipeUnlocks].every(Array.isArray))return false;
+ if(!s.completedPotionOrders.every(known)||!s.pendingRecipeUnlocks.every(name=>typeof name==='string'))return false;
  if(s.beds.length!==beds.length||s.beds.some(b=>!b||!['empty','locked','growing','ready'].includes(b.state)||
     (b.state==='growing'&&(!timestamp(b.end)||(b.duration!==undefined&&(!Number.isFinite(b.duration)||b.duration<=0||b.duration>offlineLimit))))||
     (['ready','growing'].includes(b.state)&&b.plant!=='mirror_flower'&&!plants.some(p=>p.id===b.plant))))return false;
+ const flowers=s.beds.filter(isMirrorBed);
+ if(flowers.length>1||flowers.length&&(!earned('orchard')||!mirrorSamples().has(flowers[0].sample)))return false;
  if((s.boiling&&(!timestamp(s.brewEnd)||!brew({recipe:s.brewingRecipe,quantity:s.activeBrewQuantity})||
       !Number.isFinite(s.brewDuration)||s.brewDuration<=0||s.brewDuration>offlineLimit))||
-    (s.grindingEnd&&(!timestamp(s.grindingEnd)||!grind(s.activeGrind))))return false;
+    !timestamp(s.grindingEnd)||(s.grindingEnd===0?s.activeGrind!=null:!grind(s.activeGrind)))return false;
  if(s.brewQueue.length>4||s.grindQueue.length>4||!s.brewQueue.every(queuedBrew)||!s.finishedBrews.every(brew)||
     !s.grindQueue.every(queuedGrind)||!s.finishedGrinds.every(grind))return false;
  if(s.distillBatch!=null&&(!record(s.distillBatch)||!distillId(s.distillBatch.id)||!distillQuantityValid(s.distillBatch)||!timestamp(s.distillBatch.end)))return false;
  if(s.distillReady!=null&&!distillId(s.distillReady))return false;
- if(s.finishedDistills!==undefined&&(!Array.isArray(s.finishedDistills)||!s.finishedDistills.every(distillId)))return false;
- if(s.distillQueue!==undefined&&(!Array.isArray(s.distillQueue)||s.distillQueue.length>4||!s.distillQueue.every(queuedDistill)))return false;
- const validItem=item=>item&&(known(item.id)||Object.hasOwn(essenceRecipes,item.id))&&count(item.quantity)&&item.quantity>0;
- return s.orders.every(order=>validItem(order)&&(!order.items||(Array.isArray(order.items)&&order.items.length&&order.items.every(validItem))));
+ if(s.finishedDistills!==undefined&&(!Array.isArray(s.finishedDistills)||!s.finishedDistills.every(distillId)||
+    (s.distillReady??null)!==(s.finishedDistills[0]??null)))return false;
+ if(s.distillQueue!==undefined&&(!Array.isArray(s.distillQueue)||s.distillQueue.length>(s.upgradeLevels.distill_queue?4:0)||!s.distillQueue.every(queuedDistill)))return false;
+ const validItem=item=>record(item)&&(known(item.id)||distillId(item.id))&&positive(item.quantity,5);
+ return s.orders.length<=4&&s.orders.every(order=>{
+  if(!validItem(order))return false;
+  const {id,quantity,items,type,goal}=order;
+  if(type==='mixed'){
+   if(!Array.isArray(items)||items.length<2||items.length>3||quantity!==1||
+      !items.every(item=>validItem(item)&&item.quantity===1)||items[0].id!==id||
+      new Set(items.map(item=>item.id)).size!==items.length)return false;
+  }else if(items!=null||type!=null&&type!=='large')return false;
+  if(goal==='voyage'){
+   if(!member(nightRoutes,order.route))return false;
+   const route=nightRoutes[order.route];
+   return !type&&id===route.id&&quantity===route.quantity;
+  }
+  if(goal==='afterfair'||goal==='fair'){
+   const ids=goal==='afterfair'&&member(afterFairEvents,order.event)?afterFairEvents[order.event].items:
+    goal==='fair'&&member(fairRoutes,order.fairRoute)&&[0,1].includes(order.fairStage)?fairRoutes[order.fairRoute].deliveries[order.fairStage]:null;
+   return !!ids&&type==='mixed'&&items.length===ids.length&&ids.every((key,i)=>items[i].id===key);
+  }
+  if(!known(id)||items?.some(item=>!known(item.id)))return false;
+  if(goal!=null)return !type&&quantity===1&&(goal==='dock'||progressionGoals.some(g=>g.orders===goal&&(g.recipes.includes(id)||removed(id))));
+  return type==='large'?quantity>=3:quantity<=2;
+ });
 }
 
 function readSlot(number){
@@ -2717,11 +2793,12 @@ function readSlot(number){
   raw=localStorage.getItem(key);
   extras=slotExtras(key,number);
   const payload=raw ?? extras.find(([k])=>k===legacySaveKey)?.[1] ?? null;
-  saved=JSON.parse(payload);
+  const parsed=JSON.parse(payload);
+  if(validSlotState(parsed))saved=parsed;
  }catch(error){
-  // Allow a fresh game when storage is unavailable.
+  // One unreadable slot must not prevent opening the menu or another slot.
  }
- if(!validSlotState(saved)){
+ if(!saved){
   const damaged=raw!==null||extras.some(([k,v])=>k===legacySaveKey&&v!==null);
   return {number,key,raw,saved:null,extras,damaged};
  }
@@ -2793,7 +2870,16 @@ async function enterSlot(slot,saved){
    if(saved){
     restoreGame(saved);
     normalizeProductionDeadlines(saved.savedAt);
-    rows=advanceOffline(saved.savedAt,now);restoreCauldronSelection(saved.labRecipe);
+    // Preserve the absence before launch. Rebase jobs and replacement cooldown
+    // together if the user adjusted the system clock while choosing a slot.
+    let from=saved.savedAt;
+    const drift=now-menuWall-Math.floor(performance.now()-menuMonotonic);
+    if(from<=menuWall&&Math.abs(drift)>1000){
+     shiftProductionDeadlines(drift);
+     if(orderReplacementReadyAt)orderReplacementReadyAt+=drift;
+     from+=drift;
+    }
+    rows=advanceOffline(from,now);restoreCauldronSelection(saved.labRecipe);
    }
    lastProductionWall=now;lastProductionMonotonic=performance.now();
    page='home';
@@ -2900,8 +2986,8 @@ function slotSnapshot(now){
     ...afterFair,completed:[...afterFair.completed],used:[...afterFair.used],practiced:[...afterFair.practiced]
    }, distillBatch, distillReady, finishedDistills, distillQueue, distillAutomation, distillRecipe, distillQuantity, pendingRecipeUnlocks:[...pendingRecipeUnlocks],
    gardenAutomation, brewAutomation, grindAutomation,
-   boiling, brewEnd, brewDuration, brewingRecipe, labRecipe, activeBrewQuantity, brewQueue, finishedBrews,
-   grindingEnd, activeGrind, grindQueue, finishedGrinds
+   boiling, brewEnd, brewDuration, brewingRecipe, labRecipe, brewQuantity, activeBrewQuantity, brewQueue, finishedBrews,
+   grindingEnd, activeGrind, grindQueue, finishedGrinds, grindIngredient, grindQuantity, requestedPowder
  };
 }
 function saveGame(now = Date.now()){
@@ -3006,7 +3092,14 @@ function restoreGame(saved){
  const batch=saved.distillBatch;
  distillBatch=batch&&Object.hasOwn(essenceRecipes,batch.id)&&Number.isFinite(batch.end)
   ?{id:batch.id,end:batch.end,quantity:restoredDistillQuantity(batch.quantity)}:null;
- distillQuantity=restoredDistillQuantity(saved.distillQuantity);
+ // A selected future batch is independent of the product currently processing or waiting for collection.
+ const selection=(n,capacity)=>Number.isSafeInteger(n)&&n>0?Math.min(n,capacity):1;
+ brewQuantity=selection(saved.brewQuantity,brewCapacity());
+ distillQuantity=selection(saved.distillQuantity,distillCapacity());
+ const ingredient=saved.grindIngredient;
+ grindIngredient=typeof ingredient==='string'&&Object.hasOwn(grindRecipes,ingredient)&&orderProgress()>=grindRecipes[ingredient].orders?ingredient:null;
+ grindQuantity=selection(saved.grindQuantity,mortarCapacity());
+ requestedPowder=grindIngredient&&Number.isSafeInteger(saved.requestedPowder)&&saved.requestedPowder>0?Math.min(saved.requestedPowder,mortarCapacity()):0;
  const readyIds=Array.isArray(saved.finishedDistills)?saved.finishedDistills:[saved.distillReady];
  finishedDistills.splice(0,finishedDistills.length,...readyIds.filter(id=>Object.hasOwn(essenceRecipes,id)));
  distillReady=finishedDistills[0]||null;
@@ -3025,7 +3118,7 @@ function restoreGame(saved){
   }
  }
  // Preserve the contents of removed routes and refund obsolete production once.
- const removedRecipes={clear_sight:{sunflower:2,mintleaf:2},steady_grip:{spring_root:2,sunflower:1,rainbow_powder:1}};
+ const removedRecipes=retiredRecipes;
  const removed=id=>Object.hasOwn(removedRecipes,id);
  const refund=(id,quantity)=>{
   if(!removed(id)||!Number.isSafeInteger(quantity)||quantity<1)return;
@@ -3108,9 +3201,14 @@ function advanceProductionWindow(from,now,offline=true){
 // the monotonic clock. A real Page Lifecycle freeze may pause that clock on some OSes.
 let lifecycleFrozen=false,productionDialogDirty=false;
 document.addEventListener('freeze',()=>{
+ if(!activeSlot)menuFreeze={wall:Date.now(),monotonic:performance.now()};
  if(activeSlot&&slotCurrent()){if(syncProductionClock())needsRender=true;lifecycleFrozen=true}
 });
 document.addEventListener('resume',()=>{
+ if(menuFreeze){
+  menuWall+=Math.max(0,Date.now()-menuFreeze.wall-Math.floor(performance.now()-menuFreeze.monotonic));
+  menuFreeze=null;
+ }
  if(lifecycleFrozen&&activeSlot&&slotCurrent()){if(syncProductionClock())needsRender=true}
  lifecycleFrozen=false;
 });
@@ -3190,25 +3288,18 @@ document.addEventListener('keydown',e=>{
  if(e.key==='Enter'&&e.repeat&&e.target.closest?.('button:not([data-repeatable])'))e.preventDefault();
 },true);
 
-// A re-render can put an unrelated purchase or delivery under the first click.
-// Only a repeated click in the same browser gesture may hit a replacement action.
+// One native multi-click gesture may span screens, levels or queued batches.
+// A fresh click (detail 1) is immediate. Only quantity steppers may repeat across a redraw.
 let lastActionClick=null;
-document.addEventListener('pointermove',e=>{
- if(lastActionClick&&Math.hypot(e.clientX-lastActionClick.x,e.clientY-lastActionClick.y)>5)lastActionClick=null;
-},true);
 document.addEventListener('click',e=>{
  const button=e.target.closest?.('button');
  if(!button||!e.detail||e.button!==0){lastActionClick=null;return}
- // Steppers, selectors and other ordinary controls must remain freely repeatable.
- if(!button.closest('.primary-action')&&!button.classList.contains('queue-confirm')){lastActionClick=null;return}
- const label=button.getAttribute('aria-label')||button.textContent;
- const context=page==='orders'&&label==='Выполнить'?orders[orderSelected]:null;
- const now=performance.now(),prior=lastActionClick;
- if(e.detail>=2&&prior&&prior.page===page&&!prior.button.isConnected&&prior.button!==button&&
-    (prior.label!==label||prior.context!==context)&&now-prior.at<450&&Math.hypot(e.clientX-prior.x,e.clientY-prior.y)<=5){
+ const prior=lastActionClick;
+ const sameStepper=button.hasAttribute('data-repeatable')&&prior?.button.hasAttribute('data-repeatable')&&prior.button.ariaLabel===button.ariaLabel;
+ if(e.detail>=2&&prior&&prior.button!==button&&!sameStepper&&Math.hypot(e.clientX-prior.x,e.clientY-prior.y)<=5){
   e.preventDefault();e.stopImmediatePropagation();return;
  }
- lastActionClick={button,label,context,page,at:now,x:e.clientX,y:e.clientY};
+ lastActionClick={button,x:e.clientX,y:e.clientY};
 },true);
 for(const event of ['pointerdown','click','keydown','input','change']){
  document.addEventListener(event,e=>{
@@ -3252,7 +3343,8 @@ setInterval(()=>{
   saveGame(now);
   if((page==='garden'&&beds.some(b=>b.state==='growing'))||(page==='lab'&&(boiling||grindingEnd||distillBatch)))needsRender=true;
  }
- if(needsRender&&page!=='start'&&!view.querySelector('.cover')){needsRender=false;render()}
+ // Leave the pressed control in place until release. Production and saves continue above.
+ if(needsRender&&page!=='start'&&!view.querySelector('.cover,button:active')){needsRender=false;render()}
  let effect=document.getElementById('boil');
  if(effect){frame=(frame+1)%36;effect.style.backgroundPosition=`${(frame%6)*20}% ${Math.floor(frame/6)*20}%`}
 },80);

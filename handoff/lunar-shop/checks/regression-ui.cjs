@@ -61,7 +61,8 @@ const files=process.argv.slice(2).length?process.argv.slice(2):['prototype.html'
   await click('Перегонный куб');await click('Перегнать');
   await assertPicker('Эссенция лунного света');assert((await text()).includes('Ингредиенты использованы'));
   assert.equal(await btn(/К рецепту:/).count(),0);assert.deepEqual(await ev('[potionStock.night,potionStock.dream]'),[0,0]);
-  await click('К заказам');await ev("orders[1]={id:'solar_essence',quantity:1,customer:'Торговец Савва'};orderSelected=1;render()");
+  await click('К заказам');await ev("afterFair.route='orchard';afterFair.done=false;syncAfterFairOrder();orderSelected=1;render()");
+  assert.equal(await ev('orderReward(orders[1])'),150);
   await click('К кубу');await assertPicker('Эссенция лунного света');assert.equal(await ev('distillRecipe'),'solar_essence');
   await click('Все рецепты');assert.equal(await ev('selectedEssence'),'lunar_essence');await click('Назад');
   await p.clock.fastForward(26000);await assertPicker('Эссенция лунного света');

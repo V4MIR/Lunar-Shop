@@ -37,7 +37,7 @@ const files=process.argv.slice(2).length?process.argv.slice(2):['prototype.html'
    await click('Открыть инвентарь');await back('lab','cauldron');await click('Все рецепты');await back('lab','cauldron');
    await back('upgrades');assert.equal(await ev('upgradeTab'),'cauldron');await back('garden');await back('lab','cauldron');
    assert.deepEqual(await ev('[labOrder===orders[1],labRecipe]'),[true,'tea']);await back('orders');assert.equal(await ev('orderSelected'),1);await back('home');
-   await ev("upgradeLevels.supplier=0;completedOrders=72;Object.keys(potionData).forEach(id=>completedPotionOrders.add(id));fairProject.delivered=2;for(const id of Object.keys(potionData))potionStock[id]=0;for(const id of Object.keys(groundStock))groundStock[id]=0;purchasedIngredients={};for(const id of Object.keys(cropStock))cropStock[id]=0;orders[1]={id:'lunar_essence',quantity:2,customer:'Второй'};orderSelected=1;render()");
+   await ev("upgradeLevels.supplier=0;completedOrders=72;Object.keys(potionData).forEach(id=>completedPotionOrders.add(id));fairProject.delivered=2;commissionIndex=ferryStart;for(const id of Object.keys(potionData))potionStock[id]=0;for(const id of Object.keys(groundStock))groundStock[id]=0;purchasedIngredients={};for(const id of Object.keys(cropStock))cropStock[id]=0;orders[1]={id:'lunar_essence',quantity:2,customer:'Второй'};orderSelected=1;render()");
    await click('Открыть ЗАКАЗЫ');await click('К кубу');await screen('lab','distillery');
    await click('Все рецепты');assert.equal(await ev('recipeTab'),'essences');await click('Открыть инвентарь');await back('recipes');await back('lab','distillery');
    await click(/К рецепту: Ночной взгляд/);await screen('lab','cauldron');await click(/Измельчить в ступке/);await screen('lab','mortar');

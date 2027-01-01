@@ -25,7 +25,7 @@ const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright'),{pathToFil
   await click('Назад');
   // Reachable post-orchard state with one bottle available as a sample; use the real garden UI thereafter.
   await p.evaluate(()=>{
-   fairProject.delivered=2;afterFair.completed.add('orchard');const bed=beds[0];
+   fairProject.delivered=2;commissionIndex=ferryStart;afterFair.completed.add('orchard');const bed=beds[0];
    Object.assign(bed,{state:'empty'});delete bed.plant;delete bed.sample;
    const sample=[...mirrorSamples()][0];potionStock[sample]=2;notice('Проверка уведомления');saveGame();render();
   });

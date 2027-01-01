@@ -12,7 +12,7 @@ const click=(p,name)=>btn(p,name).click();
 const wait=(p,f,arg)=>p.waitForFunction(f,arg,{timeout:6000,polling:50});
 const current=p=>p.evaluate(()=>activeSlot?.number||0);
 const write=(p,f,i,s)=>p.evaluate(({k,s})=>{if(s)localStorage.setItem(k,JSON.stringify(s));else localStorage.removeItem(k)}, {k:base(f)+':slot:'+i,s});
-const orders=(n,t=0)=>({...fixture,completedOrders:n,savedAt:epoch+t});
+const orders=(n,t=0)=>({...fixture,commissionIndex:0,completedOrders:n,savedAt:epoch+t});
 async function menu(b,f){
  const c=await b.newContext(),p=await c.newPage(),q=await c.newPage();
  try{
@@ -44,6 +44,8 @@ async function menu(b,f){
   await p.evaluate(({key,s})=>{localStorage.setItem(key,JSON.stringify(s));[...document.querySelectorAll('button')].find(x=>x.textContent==='Продолжить').click()}, {key:base(f)+':slot:3',s:orders(9,5000)});
   await wait(p,()=>activeSlot?.number===3);
   assert.equal(await p.evaluate(()=>completedOrders),9);
+  const expected=f.includes('unlocked')?await p.evaluate(()=>ferryStart):0;
+  assert.deepEqual(await p.evaluate(()=>[commissionIndex,readSlot(3).saved.commissionIndex]),[expected,expected]);
  }finally{await c.close()}
 }
 async function locks(b,f,kind){
@@ -71,6 +73,7 @@ async function timer(b,f){
   await goto(p,f);
   const t=await p.evaluate(()=>Date.now());
   let s=structuredClone(fixture);const offset=t-epoch;
+  s.commissionIndex=0;
   s.savedAt=t;s.orderReplacementReadyAt=t+50000;s.brewEnd+=offset;s.activeGrind={ingredient:'prismatic_crystal',quantity:1};s.grindingEnd=t+8000;s.distillBatch={id:'lunar_essence',quantity:1,end:t+9000};
   s.beds.filter(x=>x.state==='growing').forEach(x=>x.end+=offset);
   await write(p,f,1,s);await p.reload();

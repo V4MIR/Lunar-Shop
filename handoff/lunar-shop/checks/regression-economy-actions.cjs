@@ -36,15 +36,26 @@ const test=(what,actual,expected)=>{
    await button('Купить').dblclick({delay:45});
    test('double click on soil',await ev('[coins,upgradeLevels.soil]'),[889,1]);
    if(await button('Купить').isVisible()){await click('Купить');test('new click to buy II',await ev('[coins,upgradeLevels.soil]'),[539,2])}
-   await ev("page='home';orders=[];orderSelected=0;tea=3;stock=19;completedOrders=0;legacyProgress=0;reputationBase=4;completedPotionOrders.clear();fairProject.delivered=0;fairProject.route=null;render()");
+   await ev("page='home';orders=[];orderSelected=0;tea=3;stock=19;completedOrders=0;legacyProgress=0;commissionIndex=0;reputationBase=4;completedPotionOrders.clear();fairProject.delivered=0;fairProject.route=null;render()");
    const card=await button(/Открыть ЗАКАЗЫ/i).boundingBox();
    await button(/Открыть ЗАКАЗЫ/i).dblclick({position:{x:card.width*.5,y:card.height-13},delay:35});
    test('enter board without delivering',await ev('[page,completedOrders,tea]'),['orders',0,3]);
-   await ev("orders=[];completedOrders=4;completedPotionOrders.clear();potionStock.sun=potionStock.dream=1;ensureOrders();orderSelected=2;page='orders';render()");
+   await ev("orders=[];completedOrders=4;commissionIndex=0;completedPotionOrders.clear();potionStock.sun=potionStock.dream=1;ensureOrders();orderSelected=2;page='orders';render()");
    const chosen=await ev('orders[2].id');
    await click('Выполнить');
    test('offer after first mind delivery',await ev('orders.map(o=>o.id)'),['tea','wind',chosen==='sun'?'dream':'sun']);
-   await ev("completedOrders=50;legacyProgress=50;for(const id of Object.keys(potionData))completedPotionOrders.add(id);fairProject.delivered=2;Object.assign(upgradeLevels,{queue:2,capacity:2});stock=10;cropStock.sunflower=4;brewQueue.length=0;boiling=false;finishedBrews.length=0;brewReady=false;scheduleBrew('tea',1);scheduleBrew('tea',1);scheduleBrew('sun',1);labMode='cauldron';labRecipe='tea';page='lab';render()");
+   // The next two deliveries use the real protected slot. Eight points alone do not open the cat recipe.
+   await ev("potionStock.wind=1;render()");
+   await click(/Ветреный эликсир × 1/);await click('Выполнить');
+   test('commission before the first gate',await ev("[orderSelected,reputation(),orderProgress(),commissionIndex,orders[1].commission,potionRecipeOpen('cat')]"),[1,8,7,0,'morning',false]);
+   await ev("potionStock.sun=2;potionStock.dream=1;render()");
+   test('short by one bottle',await button('Выполнить').isDisabled(),true);
+   await ev("potionStock.dream=2;render()");
+   const [funds,reward,count]=await ev('[coins,orderReward(orders[1]),completedOrders]');
+   await button('Выполнить').dblclick({delay:35});
+   test('one commission per gesture',await ev("[commissionIndex,potionStock.dream,potionStock.sun,coins,completedOrders,potionRecipeOpen('cat')]"),[1,0,0,funds+reward,count+1,true]);
+   test('persisted commission',await ev("JSON.parse(localStorage.getItem(activeSlot.key)).commissionIndex"),1);
+   await ev("completedOrders=50;legacyProgress=50;commissionIndex=ferryStart;for(const id of Object.keys(potionData))completedPotionOrders.add(id);fairProject.delivered=2;orders=[];ensureOrders();Object.assign(upgradeLevels,{queue:2,capacity:2});stock=10;cropStock.sunflower=4;brewQueue.length=0;boiling=false;finishedBrews.length=0;brewReady=false;scheduleBrew('tea',1);scheduleBrew('tea',1);scheduleBrew('sun',1);labMode='cauldron';labRecipe='tea';page='lab';render()");
    await click('Открыть очередь котла');
    const cancel=await button('Отменить').boundingBox();
    await button('Отменить').dblclick({position:{x:cancel.width/2,y:cancel.height-2},delay:35});

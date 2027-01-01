@@ -61,13 +61,13 @@ if(out)fs.mkdirSync(out,{recursive:true});
    assert(await p.evaluate(()=>document.activeElement?.id==='reputation-plaque'));
    // Late unlocked fixture. Opening a dialog before the first frame must not consume a tip.
    await p.evaluate(()=>{
-    completedOrders=9;legacyProgress=12;for(const id of ['tea','sun','wind'])completedPotionOrders.add(id);
+    completedOrders=9;legacyProgress=12;commissionIndex=commissions.filter(c=>c.gate!==null&&c.gate<=legacyProgress).length;for(const id of ['tea','sun','wind'])completedPotionOrders.add(id);
     orders=[];page='lab';labMode='mortar';render();dialog('Проверка',[['Закрыть']]);
    });
    await p.waitForTimeout(500);assert(!await p.evaluate(()=>discoveries.snapshot().taught.includes('mortar')));
    await p.keyboard.press('Escape');await p.waitForFunction(()=>discoveries.snapshot().taught.includes('mortar'));
    assert.match(await text(),/В ступке можно/);await noSpoilers();
-   await p.evaluate(()=>{fairProject.delivered=2;labMode='distillery';render()});
+   await p.evaluate(()=>{fairProject.delivered=2;commissionIndex=ferryStart;labMode='distillery';render()});
    await click('Все рецепты');await visibleNotice();assert.match(await text(),/Выберите эссенцию/);
    await p.waitForFunction(()=>discoveries.snapshot().taught.includes('book'));await snap('essence-guide');
   }
@@ -77,7 +77,7 @@ if(out)fs.mkdirSync(out,{recursive:true});
    await p.evaluate(()=>{
     const first='Новые рецепты · Капля солнца, Ловец снов';
     const second='Новые рецепты · Ветреный эликсир\nВ саду · Пружинный корень\nВ магазине · Перо ветра';
-    completedOrders=5;legacyProgress=6;completedPotionOrders.add('sun');orders=[];
+    completedOrders=5;legacyProgress=6;commissionIndex=0;completedPotionOrders.add('sun');orders=[];
     discoveries.init(null);
     discoveries.init({discoveries:{...discoveries.snapshot(),notices:[first,second]}});render();
    });
@@ -91,7 +91,7 @@ if(out)fs.mkdirSync(out,{recursive:true});
    await p.waitForFunction(()=>!discoveries.snapshot().notices.length);
    await click('Назад');await click('Открыть ИНГРЕДИЕНТЫ');await click('Открыть Магазин');
    await safeNotice();await snap('shop');
-   await p.evaluate(()=>{fairProject.delivered=2;legacyProgress=30;completedPotionOrders.add('wind');completedPotionOrders.add('rainbow');afterFair.completed.add('orchard');orders=[];page='orders';render()});
+   await p.evaluate(()=>{fairProject.delivered=2;commissionIndex=ferryStart;legacyProgress=30;completedPotionOrders.add('wind');completedPotionOrders.add('rainbow');afterFair.completed.add('orchard');orders=[];page='orders';render()});
    assert.match(await text(),/Помогите Савве/);assert.doesNotMatch(await text(),/Помогите Савве и Лее/);
    await click('После ярмарки');assert.match(await p.getByRole('dialog').innerText(),/Помогите Савве\./);await p.keyboard.press('Escape');
   }

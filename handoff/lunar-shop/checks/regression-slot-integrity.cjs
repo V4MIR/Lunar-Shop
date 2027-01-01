@@ -71,6 +71,20 @@ async function damaged(b,f,errors){
    run('invalid mirror sample',s=>{s.beds[0]={state:'ready',plant:'mirror_flower',sample:'tea'}});
    run('missing timer in garden',s=>{s.beds[0]={state:'growing',plant:'mintleaf'}});
    run('negative stock',s=>s.tea=-1);
+   if(current.fairProject.delivered===0){
+    run('commission before first tea',s=>s.orders=[{id:'tea',quantity:1},commissionOrder(commissions[0])]);
+    run('skipped commission gates',s=>{s.orders=[];s.commissionIndex=ferryStart});
+    run('commission before movement goal',s=>{
+     s.orders=[{id:'tea',quantity:1},commissionOrder(commissions[2])];
+     s.commissionIndex=2;s.completedOrders=12;s.legacyProgress=12;s.completedPotionOrders=['sun'];
+    });
+   }else{
+    run('commission before helping both characters',s=>s.orders=[{id:'tea',quantity:1},commissionOrder(commissions[ferryStart])]);
+   }
+   run('negative commission index',s=>s.commissionIndex=-1);
+   run('non-integer commission index',s=>s.commissionIndex=1.5);
+   run('out-of-range commission index',s=>s.commissionIndex=commissions.length+1);
+   run('commission inconsistent with fair',s=>s.commissionIndex=s.fairProject.delivered===2?0:ferryStart+1);
    run('future upgrade scale',s=>s.upgradeScale=6);
    return failures;
   },history);
@@ -81,6 +95,7 @@ async function clocks(b,f,errors){
  const c=await b.newContext({offline:true}),p=await tab(c,f,errors);
  try{
   const s=structuredClone(history[3]);
+  s.commissionIndex=0;
   s.orderReplacementReadyAt=epoch+60000;
   s.activeGrind={ingredient:'prismatic_crystal',quantity:1};s.grindingEnd=epoch+20000;
   s.distillBatch={id:'lunar_essence',quantity:1,end:epoch+25000};
@@ -107,6 +122,7 @@ async function offline(b,f,errors){
   saved.fairProject={route:'warm',delivered:2};saved.completedOrders=30;saved.legacyProgress=36;
   saved.completedPotionOrders=['tea','sun','wind','rainbow'];
   saved.afterFair.completed=['crossing','orchard'];
+  saved.commissionIndex=await p.evaluate(()=>commissions.length);
   saved.groundStock.rainbow_powder=0;saved.potionStock={night:3,dream:2,lunar_essence:0};
   saved.mirrorStock={night:1,dream:0};saved.beds[1]={state:'empty'};
   saved.activeGrind={ingredient:'prismatic_crystal',quantity:2};saved.grindingEnd=epoch+20000;
@@ -181,6 +197,8 @@ async function earlyGame(b,f,i,errors){
  try{
   await click(p,'Новая игра');await click(p,/^Слот 1/);await wait(p);
   if(i===0){await click(p,'Начать');await click(p,'Пропустить обучение')}
+  const startIndex=i===2?await p.evaluate(()=>ferryStart):0;
+  assert.deepEqual(await p.evaluate(()=>[commissionIndex,readSlot(1).saved.commissionIndex]),[startIndex,startIndex]);
   if(i!==2){
    // Only the tea stock is a fixture. All four deliveries and reloads go through the UI.
    await p.evaluate(()=>{tea=4;saveGame()});

@@ -23,7 +23,7 @@ const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright'),{pathToFil
   await click('Готово');
   // Same boundary when an autoc collected brew supplies an open mirror picker.
   const sample=await p.evaluate(()=>{
-   fairProject.delivered=2;afterFair.completed.add('orchard');upgradeLevels.brew_collect=1;
+   fairProject.delivered=2;commissionIndex=ferryStart;afterFair.completed.add('orchard');upgradeLevels.brew_collect=1;
    const bed=beds[0];Object.assign(bed,{state:'empty'});delete bed.plant;delete bed.sample;
    const id=[...mirrorSamples()][0];potionStock[id]=0;startBrew({recipe:id,quantity:1});saveGame();
    page='garden';render();return [id,potionData[id].name];

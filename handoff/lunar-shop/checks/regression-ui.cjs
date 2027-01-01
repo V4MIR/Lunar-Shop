@@ -29,7 +29,7 @@ const files=process.argv.slice(2).length?process.argv.slice(2):['prototype.html'
   assert(!(await text()).includes('\\nДругие растения'));
   await click('Назад');
   // Valid late state with queue upgrades deliberately not purchased.
-  await ev("Object.assign(upgradeLevels,{queue:0,brew_collect:0,capacity:1,speed:0,grinding:0,grind_collect:0,mortar_capacity:0,distill_queue:0,distill_collect:0,supplier:0});completedOrders=30;legacyProgress=36;['sun','wind','rainbow'].forEach(id=>completedPotionOrders.add(id));fairProject.delivered=2;stock=80;tea=0;potionStock.dream=0;purchasedIngredients.prismatic_crystal=1;cropStock.stoneflower=10;groundStock.stoneflower_powder=0;labRecipe='tea';brewQuantity=2;labMode='cauldron';page='home';render()");
+  await ev("Object.assign(upgradeLevels,{queue:0,brew_collect:0,capacity:1,speed:0,grinding:0,grind_collect:0,mortar_capacity:0,distill_queue:0,distill_collect:0,supplier:0});completedOrders=30;legacyProgress=36;['sun','wind','rainbow'].forEach(id=>completedPotionOrders.add(id));fairProject.delivered=2;commissionIndex=ferryStart;stock=80;tea=0;potionStock.dream=0;purchasedIngredients.prismatic_crystal=1;cropStock.stoneflower=10;groundStock.stoneflower_powder=0;labRecipe='tea';brewQuantity=2;labMode='cauldron';page='home';render()");
   await click('Открыть ЛАБОРАТОРИЯ');await click('Варить');
   assert.deepEqual(await ev('[brewingRecipe,activeBrewQuantity]'),['tea',2]);
   await assertPicker('Мятный чай');await assertNoQuantityChange();assert((await text()).includes('Количество: 2'));

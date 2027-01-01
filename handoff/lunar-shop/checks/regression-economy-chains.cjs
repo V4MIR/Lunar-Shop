@@ -21,18 +21,49 @@ const files=process.argv.length>2?process.argv.slice(2):['prototype.html','proto
    const metrics=await ev(()=>{
     // Generate orders directly for many progress states, including legitimate stale references.
     const orig=Math.random;
-    let seed=451,number=0,replaced=0,mixed=0;
+    let seed=451,number=0,replaced=0,mixed=0,delivered=0;
+    const runs=128;
+    if(ferryStart!==12||commissions.length!==20||new Set(commissions.map(c=>c.id)).size!==20||
+       commissions.some((c,i)=>c.gate!==(i<ferryStart?8+2*i:null)))throw Error('commission catalog');
+    const higher=['sight','ethereal','breath','lucid'];
     Math.random=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)>>>8)/16777216;
-    try{for(let turn=0;turn<128;turn++){
+    try{for(let turn=0;turn<runs;turn++){
      orders=[];orderSelected=0;completedOrders=0;completedPotionOrders.clear();
-     legacyProgress=0;reputationBase=4;fairProject.route=null;fairProject.delivered=0;
+     legacyProgress=0;reputationBase=4;fairProject.route=null;fairProject.delivered=0;commissionIndex=0;
+     const seenHigher=new Set();let stage=0;
      Object.assign(afterFair,{route:null,done:false,completed:new Set(),used:new Set(),practiced:new Set(),voyage:null,sailed:false,master:false,legacyStage:0});
      for(const id of [...Object.keys(potionData),...Object.keys(essenceRecipes)])potionStock[id]=300;
      upgradeLevels={slot:turn%2,capacity:turn%3,deals:turn%6};orderReplacementReadyAt=0;
      tea=100;stock=500;coins=15;ensureOrders();
      const ok=(value,detail)=>{if(!value)throw Error('Turn '+turn+' #'+completedOrders+': '+detail+' / '+JSON.stringify(orders))};
      for(let step=0;step<80&&!afterFair.sailed;step++){
-      ok(validSlotState(slotSnapshot(Date.now())),'generated invalid order');
+      const snapshot=slotSnapshot(Date.now());
+      ok(validSlotState(snapshot),'generated invalid order');
+      ok(snapshot.commissionIndex===stage&&commissionIndex===stage,'wrong commission counter');
+      const task=commissions[stage];
+      // A chosen, available first fair bundle takes the protected slot until it is handed in.
+      const firstFair=fairProject.delivered===0&&fairProject.route&&fairRoutes[fairProject.route].deliveries[0].every(potionRecipeOpen);
+      if(firstFair)ok(orders[1]?.goal==='fair'&&orders[1].fairStage===0&&orders[1].fairRoute===fairProject.route,'first fair bundle lost');
+      const available=!!task&&!firstFair&&(task.gate===null?fairProject.delivered===2&&afterFair.completed.size===2:earnedProgress()>=task.gate);
+      ok(orders.filter(o=>o.goal==='commission').length===Number(available),'missing or premature commission');
+      if(available){
+       const job=orders[1];
+       ok(job.goal==='commission'&&job.commission===task.id&&job.customer===task.customer&&job.type==='mixed'&&
+          job.id===task.items[0].id&&job.quantity===1&&JSON.stringify(job.items)===JSON.stringify(task.items),'wrong protected bundle');
+       ok(job.items.every(it=>Number.isInteger(it.quantity)&&it.quantity>=1&&it.quantity<=3),'commission quantities');
+       ok(!isOrderReplaceable(1,job)&&!replaceOrder(1,job,orderReplacementReadyAt+1),'commission replaced');
+       if(task.gate!==null)ok(reputation()>=task.gate&&orderProgress()===task.gate-1,'gate unlocked before hand-in');
+       else ok(afterFair.completed.has('crossing')&&afterFair.completed.has('orchard'),'missing story reward');
+       if(turn===0){
+        const altered=structuredClone(snapshot);
+        altered.orders[1].items[0].quantity=job.items[0].quantity===1?2:1;
+        ok(!validSlotState(altered),'altered commission amount accepted');
+        ok(!validSlotState({...snapshot,commissionIndex:stage+1}),'wrong commission stage accepted');
+        ok(!validSlotState({...snapshot,orders:[job,snapshot.orders[0],...snapshot.orders.slice(2)]}),'wrong commission slot accepted');
+       }
+      }
+      if(stage<commissions.length)ok(!nightAvailable(),'night voyage opened before commissions');
+      if(fairProject.delivered===2)ok(stage>=ferryStart,'fair before early commissions');
       ok(orders.length===(completedOrders<4?2-completedOrders%2:3+turn%2),'slot count');
       if(!inTeaIntro())ok(teaOrderLeaves(orders[0])===5,'repeat tea contract');
       for(const order of orders){
@@ -41,7 +72,10 @@ const files=process.argv.length>2?process.argv.slice(2):['prototype.html','proto
        ok(items.length===new Set(items.map(item=>item.id)).size,'duplicate recipe in mixed bundle');
       }
       if(fairProject.delivered===0&&orderProgress()>=(turn%2?26:22)&&!fairProject.route){
+       const previous=orders[1];
        fairProject.route=turn%2?'caravan':'warm';syncProgressOrder();
+       ok(orders[1]?.goal==='fair'&&orders[1].fairStage===0,'fair selection did not take priority');
+       ok(!fulfillOrder(1,previous)&&commissionIndex===stage,'stale order after route selection');
       }
       if(fairProject.delivered===2&&afterFair.completed.size<2&&!orders[1].goal){
        const first=turn%3?'crossing':'orchard';
@@ -71,19 +105,35 @@ const files=process.argv.length>2?process.argv.slice(2):['prototype.html','proto
       const quantities=items.map(it=>potionCount(it.id));
       if(order.type==='mixed'){
        mixed++;
-       const id=items.at(-1).id,initial=potionStock[id];potionStock[id]=0;
-       ok(!fulfillOrder(index,order)&&coins===before[0]&&potionCount(items[0].id)===quantities[0],'partial trade');
+       const id=items.at(-1).id,initial=potionStock[id];
+       for(const amount of new Set([0,items.at(-1).quantity-1])){
+        potionStock[id]=amount;
+        ok(!fulfillOrder(index,order)&&coins===before[0]&&completedOrders===before[1]&&commissionIndex===stage&&
+           items.every((it,i)=>potionCount(it.id)===(it.id===id?amount:quantities[i])),'partial trade');
+       }
        potionStock[id]=initial;
       }
+      const points=reputation(),newTypes=items.filter(it=>it.id!=='tea'&&Object.hasOwn(potionData,it.id)&&!completedPotionOrders.has(it.id)).length;
       ok(fulfillOrder(index,order)&&!fulfillOrder(index,order),'fulfill twice');
+      if(order.goal==='commission'){
+       ok(available&&index===1&&order.commission===task.id,'out-of-sequence commission');
+       ok(reputation()===points+2*newTypes,'commission reputation');
+       if(task.gate!==null)ok(orderProgress()>=task.gate,'gate remains locked after hand-in');
+       else for(const item of items)if(higher.includes(item.id))seenHigher.add(item.id);
+       stage++;delivered++;
+      }
+      ok(commissionIndex===stage,'unexpected commission advancement');
       ok(coins===before[0]+reward&&stock===before[2]-leaf&&completedOrders===before[1]+1,'funds/stock');
       ok(items.every((it,i)=>potionCount(it.id)===quantities[i]-it.quantity),'wrong quantities');
       number++;
      }
      ok(afterFair.sailed&&afterFair.completed.size===2,'night voyage inaccessible');
+     ok(stage===commissions.length&&higher.every(id=>seenHigher.has(id)),'incomplete story or missing higher potion');
+     ok(validSlotState(slotSnapshot(Date.now()))&&legacyAvailable(),'invalid post-voyage state');
     }}finally{Math.random=orig}
-    return {number,mixed,replaced};
+    return {number,mixed,replaced,delivered};
    });
+   assert.equal(metrics.delivered,128*20);
    console.log(name,metrics);
    await ev(()=>{
     page='lab';labMode='cauldron';labRecipe='wind';brewQuantity=3;

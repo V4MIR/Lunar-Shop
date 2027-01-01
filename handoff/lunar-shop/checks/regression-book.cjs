@@ -32,7 +32,7 @@ const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
     await p.reload();await click('Продолжить');await p.waitForFunction(()=>activeSlot&&!slotOpening);await click('Рецепты');
     assert(await getSeen());assert.equal(await toast.count(),0);
     // A completed story predating this hint does not start onboarding again.
-    await p.evaluate(()=>{const s=discoveries.snapshot();s.taught=s.taught.filter(k=>k!=='book');discoveries.init({discoveries:s});afterFair.master=true;render()});
+    await p.evaluate(()=>{const s=discoveries.snapshot();s.taught=s.taught.filter(k=>k!=='book');discoveries.init({discoveries:s});fairProject.delivered=2;commissionIndex=commissions.length;afterFair.master=true;render()});
     assert.equal(await toast.count(),0);
    }
    assert.deepEqual(errors,[]);await context.close();console.log('PASS book discovery:',name);

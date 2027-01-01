@@ -29,11 +29,18 @@ const override=process.env.WAVE2_NOTICES_OVERRIDE,base=process.cwd();
    await p.evaluate(()=>{
     completedOrders=12;legacyProgress=0;reputationBase=4;completedPotionOrders.clear();
     for(const id of ['sun','dream','wind','rainbow','echo','forest','spring','cat'])completedPotionOrders.add(id);
-    fairProject.route=null;fairProject.delivered=0;page='orders';ensureOrders();
-    const order={id:'night',quantity:1,customer:'Тест'};orders[2]=order;orderSelected=2;potionStock.night=1;
+    fairProject.route=null;fairProject.delivered=0;
+    commissionIndex=commissions.filter(c=>c.gate!==null&&c.gate<=earnedProgress()).length;
+    page='orders';ensureOrders();
+    const order={id:'night',quantity:1,customer:'Тест'};orders[2]=order;orderSelected=2;
+    Object.assign(potionStock,{night:4,rainbow:2,cat:2});
     pendingRecipeUnlocks.clear();discoveries.init(null);closeNotice();render();
    });
    assert.equal(await p.evaluate(()=>orderProgress()),20);
+   await click('Выполнить');
+   assert.deepEqual(await p.evaluate(()=>[reputation(),orderProgress(),orders[1].commission]),[22,21,'pageant']);
+   assert.equal(await p.locator('.quest-invite').count(),0);
+   await click('Поручение «Театр теней»');
    await click('Выполнить');await p.locator('.quest-invite').waitFor();
    assert.equal(await p.evaluate(()=>orderProgress()),22);
    assert.equal(await p.locator('.edge-notice:visible').count(),0);
@@ -49,9 +56,32 @@ const override=process.env.WAVE2_NOTICES_OVERRIDE,base=process.cwd();
    await p.evaluate(()=>{closeNotice();render();render()});
    assert.equal(await p.locator('.quest-invite,.edge-notice').count(),0);
    const ds=await p.evaluate(()=>discoveries.snapshot());assert(ds.taught.includes('fair'));assert.deepEqual(ds.notices,[]);
+   await p.evaluate(()=>{
+    legacyProgress=24;orderSelected=0;ensureOrders();render();
+    notice('Открыты новые рецепты\nМорозная соль\nЗимнее тепло\nКаменная кожа');
+   });
+   const job=button('Поручение «Через перевал»');
+   assert(await job.isVisible());
+   assert(await p.locator('.edge-notice.order-header-notice').isVisible());
+   await job.click();
+   assert.equal(await job.count(),0);
+   assert.match(await p.locator('body').innerText(),/Собрано флаконов|Набор готов/);
+   assert.equal(await p.evaluate(()=>discoveries.snapshot().unread.includes('quest/job-pass')),false);
+   await click('Лунная ярмарка');await click('Выбрать маршрут «Тёплый прилавок»');
+   assert.deepEqual(await p.evaluate(()=>[orders[1].goal,commissionIndex,unlockHint(24)]),['fair',8,'Сначала сдайте первый набор ярмарки.']);
+   await p.evaluate(()=>{closeNotice();Object.assign(potionStock,{sun:1,winter_warmth:1});render()});
+   await click('Выполнить');
+   assert.deepEqual(await p.evaluate(()=>[orders[1].commission,commissionIndex,fairProject.delivered]),['pass',8,1]);
+   await p.evaluate(()=>{closeNotice()});
   }
   // An old slot with the orchard reward but no guidance and a freshly unlocked preset must both teach in the picker.
-  await p.evaluate(()=>{if(!mirrorUnlocked())afterFair.completed.add('orchard');page='garden';render()});
+  await p.evaluate(()=>{
+   if(!mirrorUnlocked()){
+    fairProject.delivered=2;commissionIndex=ferryStart;afterFair.completed.add('orchard');
+    orders=[];orderSelected=0;ensureOrders();
+   }
+   page='garden';render();
+  });
   await p.evaluate(()=>{
    const former=discoveries.snapshot();delete former.mirrorHelpSeen;former.taught.push('mirror');
    discoveries.init({discoveries:former});plantMenu(beds[0]);view.querySelector('.plant-cancel').click();

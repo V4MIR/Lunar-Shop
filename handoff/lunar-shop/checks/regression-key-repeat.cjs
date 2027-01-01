@@ -13,7 +13,7 @@ const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright'),{pathToFil
   await p.evaluate(()=>{
    completedOrders=48;legacyProgress=48;
    for(const id of Object.keys(potionData)){completedPotionOrders.add(id);potionStock[id]=99}
-   fairProject.delivered=2;stock=99;tea=99;orderSelected=2;ensureOrders();page='orders';render();
+   fairProject.delivered=2;commissionIndex=ferryStart;stock=99;tea=99;orderSelected=2;ensureOrders();page='orders';render();
   });
   const held=async(key,count)=>{for(let i=0;i<count;i++)await p.keyboard.down(key);await p.keyboard.up(key)};
   await p.keyboard.press('Tab');await btn('Выполнить').focus();

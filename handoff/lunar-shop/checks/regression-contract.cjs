@@ -42,6 +42,35 @@ function assets(obj){
 assets(data);
 assert.deepEqual(errors,[],'Недоступные ссылки или неверный регистр пути');
 const {crops,shopItems,grinding,potions,essences,groups,newGames,orders,upgrades}=data;
+const {commissions,essenceRewards,commissioningMargin}=data;
+assert.ok(Array.isArray(commissions),'В UNITY-DATA.json нет списка поручений. Обновите каталог через checks/export-data.cjs');
+const gatesByReputation=Array.from({length:12},(_,i)=>8+2*i);
+assert.deepEqual(commissions.map(c=>c.gate),[...gatesByReputation,...Array(8).fill(null)]);
+assert.equal(new Set(commissions.map(c=>c.id)).size,commissions.length,'Повторяется ID поручения');
+assert.ok(Number.isInteger(commissioningMargin),'Маржа поручений задаётся целым процентом');
+const essenceIds=new Set(essences.recipes.map(recipe=>recipe.id));
+assert.deepEqual(new Set(Object.keys(essenceRewards)),essenceIds,'Цены всех эссенций');
+for (const [id,reward] of Object.entries(essenceRewards)) assert.ok(Number.isInteger(reward)&&reward>0,id);
+const lateItems=new Set();
+for(const entry of commissions){
+  for(const key of ['id','title','customer','story']){
+    assert.ok(typeof entry[key]==='string'&&entry[key].trim(),entry.id+' → '+key);
+  }
+  assert.ok(Array.isArray(entry.items)&&entry.items.length,entry.id);
+  assert.equal(new Set(entry.items.map(x=>x.id)).size,entry.items.length,entry.id+' → повтор позиции');
+  for(const {id,quantity} of entry.items){
+    const label=entry.id+' → '+id;
+    assert.ok(Number.isInteger(quantity)&&quantity>=1&&quantity<=3,label);
+    const potion=potions.find(p=>p.id===id);
+    assert.ok((potion&&potion.id!=='legacy')||essenceIds.has(id),label);
+    if(entry.gate===null) lateItems.add(id);
+    else assert.ok(potion&&potion.storyGate===null&&potion.requiredProgress<entry.gate,label);
+  }
+}
+for(const potion of potions.filter(p=>p.group==='higher'&&p.id!=='legacy')){
+  assert.ok(lateItems.has(potion.id),'Пропущено зелье высшей алхимии → '+potion.id);
+}
+assert.ok([...essenceIds].some(id=>lateItems.has(id)),'В поздних поручениях нет эссенций');
 const raw = new Map([...crops,...shopItems].map(x=>[x.id,x.requiredProgress]));
 for(const step of grinding){
   assert.equal(raw.get(step.inputId),step.requiredProgress,step.outputId);
@@ -56,6 +85,7 @@ for(const item of upgrades.flatMap(g=>g.items)){
   assert.equal(newGames.unlocked.upgradeLevels[item.id],item.pricesByLevel.length,item.id);
 }
 for (const [mode,game] of Object.entries(newGames)){
+  assert.equal(game.commissionIndex,mode==='unlocked'?gatesByReputation.length:0,mode);
   const all={...game.ingredients,...game.products};
   assert.deepEqual(new Set(Object.keys(all)),ids,mode);
   assert.ok(Object.values(all).every(n=>n===(mode==='standard'?0:99)),mode);
@@ -82,7 +112,7 @@ for(const recipe of essences.recipes) {
 for(const goal of data.keyDeliveries){
   assert.ok(goal.acceptedPotionIds.some(id=>potions.some(p=>p.id===id&&!p.storyGate&&p.requiredProgress<=goal.offerFromProgress)));
 }
-console.log('PASS',checked.size,'ссылок и путей, 49 предметов, зависимости рецептов, 17 улучшений, 3 старта');
+console.log('PASS',checked.size,'ссылок и путей, 49 предметов, зависимости рецептов, 20 поручений, 17 улучшений, 3 старта');
 
 // Check the public data contract against the game, including intermediate states
 // not present in the three starting presets. Isolate each check from player saves.
@@ -95,6 +125,8 @@ async function checkGates(){
     const exceptions=[];
     page.on('pageerror',err=>exceptions.push(err.message));
     await page.goto(pathToFileURL(path.join(root,data.sourceFiles.standard.file)).href);
+    const catalog=await page.evaluate(()=>({commissions,essenceRewards,commissioningMargin}));
+    assert.deepEqual(catalog,{commissions,essenceRewards,commissioningMargin});
     const observed=await page.evaluate(()=>{
       const teaPrices=Array.from({length:4},(_,i)=>{
         completedOrders=i;
@@ -102,6 +134,7 @@ async function checkGates(){
       });
       const gates=[];
       for(let points=0;points<=30;points++){
+        commissionIndex=commissions.filter(c=>c.gate!==null&&c.gate<=points).length;
         completedOrders=points;
         legacyProgress=points;
         reputationBase=points;
@@ -113,6 +146,7 @@ async function checkGates(){
         if(points===30){
           fairProject.route='warm';fairProject.delivered=1;gates.push(row());
           fairProject.delivered=2;gates.push(row());
+          commissionIndex=commissions.length;
           afterFair.sailed=true;gates.push(row());
         }
       }
@@ -130,8 +164,67 @@ async function checkGates(){
         x.storyGate==='fairComplete'?step>=32:x.requiredProgress<=p);
       assert.deepEqual(row.ids,expected.map(x=>x.id),'Условия открытия на этапе '+step);
     }
+    await page.reload();
+    await checkCommissions(page);
     assert.deepEqual(exceptions,[]);
     console.log('PASS',observed.gates.length,'этапа каталога, цены вступления и обоих путей ярмарки');
   }finally{await browser.close()}
+}
+async function checkCommissions(page){
+  // Isolate each reputation threshold from the three independent key deliveries.
+  const result=await page.evaluate(()=>{
+    const rows=[];
+    function board(points){
+      orders=[];
+      completedOrders=points;
+      completedPotionOrders.clear();
+      for(const goal of progressionGoals)if(goal.offerAt<=points)completedPotionOrders.add(goal.recipes[0]);
+      reputationBase=points-newPotionPoints*differentPotionCount();
+      ensureOrders();
+    }
+    for(const entry of commissions){
+      const check=(ok,message)=>{if(!ok)throw Error(entry.id+' → '+message)};
+      if(entry.gate!==null){
+        board(entry.gate-1);
+        check(!orders.some(o=>o.goal==='commission'),'поручение появилось раньше порога');
+        board(entry.gate);
+        check(orderProgress()===entry.gate-1,'преждевременное открытие рецептов');
+      }else if(!fairProject.delivered){
+        fairProject.route='warm';fairProject.delivered=2;
+        afterFair.completed.add('crossing');
+        board(30);
+        check(!orders.some(o=>o.goal==='commission'),'поручение появилось до помощи Лее');
+        afterFair.completed.add('orchard');
+        board(30);
+      }
+      const order=orders[1];
+      check(order?.goal==='commission'&&order.commission===entry.id,'неверное поручение во втором слоте');
+      check(entry.items.every(({id})=>Object.hasOwn(essenceRecipes,id)?fairProject.delivered===2:potionRecipeOpen(id)),
+        'недоступный рецепт в поручении');
+      check(!nightAvailable()&&!isOrderReplaceable(1,order),'рейс или замена доступны досрочно');
+      const index=rows.length;
+      check(commissionIndex===index&&slotSnapshot(Date.now()).commissionIndex===index,'счётчик до сдачи');
+      const before=coins,reward=orderReward(order);
+      check(Number.isInteger(reward)&&reward>0,'награда');
+      for(const {id,quantity} of entry.items){
+        if(id==='tea')tea=quantity;else potionStock[id]=quantity;
+      }
+      check(fulfillOrder(1,order)&&!fulfillOrder(1,order),'повторная сдача');
+      check(coins===before+reward&&entry.items.every(item=>potionCount(item.id)===0),'оплата или списание');
+      check(commissionIndex===index+1&&slotSnapshot(Date.now()).commissionIndex===index+1,'счётчик после сдачи');
+      if(entry.gate!==null)check(orderProgress()>=entry.gate,'порог не снят');
+      rows.push(order);
+    }
+    return {rows,night:nightAvailable()};
+  });
+  for(const [index,entry] of commissions.entries()){
+    const {id,quantity,type,customer,goal,commission,items}=result.rows[index];
+    assert.deepEqual({id,quantity,type,customer,goal,commission,items},{
+      id:entry.items[0].id,quantity:1,type:'mixed',customer:entry.customer,
+      goal:'commission',commission:entry.id,items:entry.items,
+    },entry.id);
+  }
+  assert.equal(result.night,true,'После всех поручений доступен «Ночной рейс»');
+  console.log('PASS',result.rows.length,'поручений, состав, разовая сдача, сохранение счётчика и доступ к рейсу');
 }
 checkGates().catch(error=>{console.error(error);process.exitCode=1});

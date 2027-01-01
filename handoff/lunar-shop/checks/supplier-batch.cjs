@@ -17,8 +17,9 @@ const {chromium}=require(process.env.PLAYWRIGHT_MODULE || 'playwright');
    }
   }
   await click('Новая игра');await click(/Слот 1/);await p.waitForFunction(()=>activeSlot&&!slotOpening);if(file==='prototype.html')await click('Начать');
-  await ev("completedOrders=12;legacyProgress=36;['sun','wind','rainbow'].forEach(id=>completedPotionOrders.add(id));coins=620;upgradeLevels.supplier=0;Object.assign(upgradeLevels,{queue:1,grinding:1,capacity:2,bulk:1,mortar_capacity:1});purchasedIngredients={};stock=20;cropStock={spring_root:20,moon_lavender:20};saveGame()");
+  await ev("completedOrders=12;legacyProgress=36;commissionIndex=commissions.filter(c=>c.gate!==null&&c.gate<=legacyProgress).length;['sun','wind','rainbow'].forEach(id=>completedPotionOrders.add(id));coins=620;upgradeLevels.supplier=0;Object.assign(upgradeLevels,{queue:1,grinding:1,capacity:2,bulk:1,mortar_capacity:1});purchasedIngredients={};stock=20;cropStock={spring_root:20,moon_lavender:20};saveGame()");
   await p.reload();await click('Продолжить');await p.waitForFunction(()=>activeSlot&&!slotOpening);
+  assert(await ev('commissionIndex===ferryStart&&orderProgress()>=30'));
   assert.deepEqual(await ev("[scheduleBrew('wind',3),mortarBatchLimit('prismatic_crystal'),coins,stock]"),[false,0,620,20]);
   await click('Улучшения');await click('Торговля');await click('Постоянный поставщик');await shot('upgrade');await click('Купить');
   assert.equal(await ev('coins'),500);
@@ -59,7 +60,7 @@ const {chromium}=require(process.env.PLAYWRIGHT_MODULE || 'playwright');
   await ev("brewEnd=Date.now()-40000;saveGame(Date.now()-41000);activeSlot=null");
   await p.reload();await click('Продолжить');await p.waitForFunction(()=>activeSlot&&!slotOpening);
   assert.deepEqual(await ev("[coins,brewingRecipe,ingredientCount('deep_pearl'),ingredientCount('moon_dew')]"),[116,'underwater_breath',0,0]);
-  await ev("legacyProgress=0;completedPotionOrders.clear();completedOrders=2;stock=20;purchasedIngredients={}");
+  await ev("legacyProgress=0;commissionIndex=0;fairProject.delivered=0;fairProject.route=null;completedPotionOrders.clear();completedOrders=2;stock=20;purchasedIngredients={}");
   assert.deepEqual(await ev("[scheduleBrew('wind',1),scheduleGrind('prismatic_crystal',1),batchQuote([['moon_dew',1]]),coins]"),[false,false,null,116]);
   assert.deepEqual(errors,[]);await p.close();console.log('PASS',file);
  }

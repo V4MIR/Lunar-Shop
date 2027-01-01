@@ -6,7 +6,7 @@ const {pathToFileURL}=require('node:url');
 const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
 const root=path.resolve(process.argv[2]||'.');
 const files=['prototype.html','prototype-stocked.html','prototype-unlocked.html'];
-const evState=()=>({money:coins,leaves:stock,tea,reputation:orderProgress(),completed:completedOrders,
+const evState=()=>({money:coins,leaves:stock,tea,reputation:orderProgress(),completed:completedOrders,commissionIndex,
  bottles:Object.fromEntries(Object.keys(potionStock).filter(k=>potionStock[k]).sort().map(k=>[k,potionStock[k]])),
  delivered:[...completedPotionOrders].sort(),board:orders.map(o=>[o.id,o.type||'normal',o.customer,o.goal||null,o.event||null,orderItems(o),orderReward(o),orderReady(o)]),
  fair:[fairProject.route,fairProject.delivered],late:[afterFair.route,afterFair.done,[...afterFair.completed].sort(),afterFair.voyage,afterFair.sailed,afterFair.legacyStage,afterFair.master,[...afterFair.used].sort(),[...afterFair.practiced].sort(),afterFair.offers.slice()],
@@ -26,6 +26,7 @@ const evState=()=>({money:coins,leaves:stock,tea,reputation:orderProgress(),comp
   await ev(({s,variant})=>{
    s.savedAt=Date.now();s.stock=320;s.tea=100;s.completedOrders=variant===2?40:3;
    s.legacyProgress=variant===2?40:0;s.reputationBase=4;
+   s.commissionIndex=variant===2?ferryStart:0;
    s.completedPotionOrders=variant===2?Object.keys(potionData).filter(x=>x!=='legacy'):['tea'];
    s.orders=[{id:'tea',quantity:1,customer:'Травница Мира'}];s.fairProject={route:null,delivered:variant===2?2:0};
    s.upgradeLevels={...s.upgradeLevels,slot:1,capacity:2};
@@ -56,7 +57,7 @@ const evState=()=>({money:coins,leaves:stock,tea,reputation:orderProgress(),comp
   }
   // Seed the post-fair boundary. All later transitions are normal game handlers / UI.
   await ev(()=>{
-   fairProject.route='warm';fairProject.delivered=2;legacyProgress=40;
+   fairProject.route='warm';fairProject.delivered=2;legacyProgress=40;commissionIndex=ferryStart;
    for(const id of ['sun','wind','rainbow'])completedPotionOrders.add(id);
    syncProgressOrder();page='orders';render();
   });
@@ -71,6 +72,33 @@ const evState=()=>({money:coins,leaves:stock,tea,reputation:orderProgress(),comp
    else assert.equal(await ev(()=>mirrorUnlocked()),true);
    assert.equal(await ev(()=>afterFair.master),false);
   }
+  const [start,end]=await ev(()=>[ferryStart,commissions.length]);
+  assert.equal(end-start,8);
+  for(let i=start;i<end;i++){
+   const before=await ev(()=>({
+    index:commissionIndex,goal:orders[1].goal,id:orders[1].commission,night:nightAvailable(),
+    items:orders[1].items,expected:commissions[commissionIndex],
+    counts:orders[1].items.map(item=>potionCount(item.id)),money:coins,reward:orderReward(orders[1])
+   }));
+   assert.equal(before.index,i);
+   assert.equal(before.night,false);
+   assert.equal(before.goal,'commission');
+   assert.equal(before.id,before.expected.id);
+   assert.deepEqual(before.items,before.expected.items);
+   const result=await ev(()=>{
+    const order=orders[1];
+    const accepted=fulfillOrder(1,order);
+    const duplicate=fulfillOrder(1,order);
+    return {accepted,duplicate,index:commissionIndex,money:coins,counts:order.items.map(item=>potionCount(item.id))};
+   });
+   assert.deepEqual(result,{
+    accepted:true,duplicate:false,index:i+1,money:before.money+before.reward,
+    counts:before.items.map((item,k)=>before.counts[k]-item.quantity)
+   });
+   nOrders++;
+   await checkpoint('commission '+before.id);
+  }
+  assert(await ev(()=>nightAvailable()));
   await ev(()=>{page='orders';render();showVoyage()});
   await click(variant===1?'Зажечь маяки':'Провести лодку');await checkpoint('voyage selected');
   assert(await ev(()=>fulfillOrder(1,orders[1])));nOrders++;await checkpoint('voyage completed');

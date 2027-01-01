@@ -53,7 +53,7 @@ async function main() {
         const ingredientIds = [...plants, ...shopItems, ...Object.values(grindRecipes)].map(item => item.id);
         return {
           saveNamespace: legacySaveKey,
-          coins, completedOrders, legacyProgress,
+          coins, completedOrders, commissionIndex, legacyProgress,
           reputation: reputation(),
           availableProgress: orderProgress(),
           availablePotionIds: Object.keys(potionData).filter(potionRecipeOpen),
@@ -118,6 +118,7 @@ async function main() {
               id,name:item.name,description:item.description,inputPotionIds:item.inputs,sprite:item.asset,
             })),
           },
+          commissions, essenceRewards, commissioningMargin,
           fair: {routes:fairRoutes,bonusByDelivery:fairBonuses},
           afterFair: {events:afterFairEvents,perks:afterFairPerks,dockOrderBonus,nightRoutes},
           mirror:{storyGate:'orchardComplete',sprite:mirrorFlower,seconds:mirrorCycleSeconds,harvestTarget:mirrorHarvestTarget,samples:[...mirrorSamples()]},
@@ -153,8 +154,8 @@ async function main() {
     if (!Array.isArray(records)) continue;
     for (const record of records) {
       if (record === null || typeof record !== 'object') continue;
-      const sprites = [...Object.values(record).filter(value => typeof value === 'string' && value.endsWith('.png')),
-                       ...(record.items?.map(item => item.sprite) ?? [])];
+      const sprites = Object.values(record).filter(value => typeof value === 'string' && value.endsWith('.png'));
+      if (type === 'upgrades') sprites.push(...record.items.map(item => item.sprite));
       for (const sprite of sprites) await fs.access(path.join(root, sprite));
     }
   }

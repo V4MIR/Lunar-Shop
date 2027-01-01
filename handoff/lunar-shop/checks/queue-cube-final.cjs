@@ -9,7 +9,7 @@ await p.clock.install();await p.goto(pathToFileURL(path.resolve(f)).href);
 const click=async(name)=>p.getByRole('button',{name,exact:typeof name==='string'}).first().click(),ev=s=>p.evaluate(s);
 await click('Новая игра');await click(/Слот 1/);await p.waitForFunction(()=>activeSlot&&!slotOpening);
 if(f==='prototype.html')await click('Начать');
-await ev("fairProject.delivered=2;upgradeLevels.distill_queue=1;upgradeLevels.distill_collect=0; Object.assign(potionStock,{night:8,dream:8,weather:8,sun:8,lunar_essence:0,solar_essence:0})");
+await ev("fairProject.delivered=2;commissionIndex=ferryStart;upgradeLevels.distill_queue=1;upgradeLevels.distill_collect=0; Object.assign(potionStock,{night:8,dream:8,weather:8,sun:8,lunar_essence:0,solar_essence:0})");
 await click('Открыть ЛАБОРАТОРИЯ');await click('Перегонный куб');await click('Перегнать');
 await click(/выбрать эссенцию/);await click('Эссенция ясного неба');await click('В очередь');
 assert.deepEqual(await ev('[potionStock.night,potionStock.dream,potionStock.weather,potionStock.sun]'),[7,7,7,7]);
@@ -20,7 +20,7 @@ assert.deepEqual(await ev("[startDistillation('solar_essence'),distillQueue.leng
 await click('Открыть очередь куба');await p.getByRole('switch').click();await click('Готово');
 await p.clock.fastForward(25200);
 assert.deepEqual(await ev('[distillBatch,distillReady,distillQueue.length]'),[null,'lunar_essence',4]);
-await p.reload();await click('Продолжить');await p.waitForFunction(()=>activeSlot&&!slotOpening);assert.deepEqual(await ev('[distillAutomation,distillReady,distillQueue.length]'),[false,'lunar_essence',4]);
+await p.reload();await click('Продолжить');await p.waitForFunction(()=>activeSlot&&!slotOpening);assert(await ev('commissionIndex===ferryStart&&!nightAvailable()'));assert.deepEqual(await ev('[distillAutomation,distillReady,distillQueue.length]'),[false,'lunar_essence',4]);
 await click('Открыть ЛАБОРАТОРИЯ');await click('Перегонный куб');await click('Открыть очередь куба');await click('Запустить следующую');await p.getByRole('switch').click();await click('Готово');
 await p.clock.fastForward(25200);
 assert.deepEqual(await ev('[finishedDistills,distillBatch.id,distillQueue.length]'),[['lunar_essence','solar_essence'],'solar_essence',2]);
@@ -35,11 +35,12 @@ assert.deepEqual(await ev("potionStock.night=0;[startDistillation('lunar_essence
 await ev("startDistillation('solar_essence');startDistillation('solar_essence');distillBatch.end-=8000000;saveGame(Date.now()-8000000);activeSlot=null");
 await p.reload();await click('Продолжить');await p.waitForFunction(()=>activeSlot&&!slotOpening);
 assert.deepEqual(await ev('[potionStock.solar_essence,distillBatch,distillQueue.length]'),[6,null,0]);
-await ev("const old=JSON.parse(localStorage.getItem(activeSlot.key));delete old.finishedDistills;delete old.distillAutomation;delete old.distillQueue;delete old.upgradeLevels.distill_queue;delete old.upgradeLevels.distill_collect;old.distillReady='lunar_essence';localStorage.setItem(activeSlot.key,JSON.stringify(old))");
+await ev("const old=JSON.parse(localStorage.getItem(activeSlot.key));delete old.commissionIndex;delete old.finishedDistills;delete old.distillAutomation;delete old.distillQueue;delete old.upgradeLevels.distill_queue;delete old.upgradeLevels.distill_collect;old.distillReady='lunar_essence';localStorage.setItem(activeSlot.key,JSON.stringify(old))");
 await p.reload();await click('Продолжить');await p.waitForFunction(()=>activeSlot&&!slotOpening);
+assert(await ev('commissionIndex===ferryStart&&JSON.parse(localStorage.getItem(activeSlot.key)).commissionIndex===ferryStart'));
 assert.deepEqual(await ev('[distillReady,distillAutomation,distillQueueLimit()]'),['lunar_essence',true,0]);
 await click('Открыть ЛАБОРАТОРИЯ');await click('Перегонный куб');await click('Собрать эссенцию');
 assert.equal(await ev('potionStock.lunar_essence'),2);
-assert.deepEqual(await ev("const now=Date.now();distillBatch={id:'solar_essence',end:now-8000000+7200000+12345};advanceOffline(now-8000000,now);[distillBatch.end-now,distillReady]"),[12345,null]);
+assert.deepEqual(await ev("const now=Date.now();distillBatch={id:'solar_essence',quantity:1,end:now-8000000+7200000+12345};advanceOffline(now-8000000,now);[distillBatch.end-now,distillReady]"),[12345,null]);
 await ev('document.fonts.ready');assert.deepEqual(errors,[]);console.log('PASS',f);await p.close()
 }await b.close()})().catch(e=>{console.error(e);process.exit(1)})

@@ -23,7 +23,13 @@ const files=process.argv.slice(2);
   const unlocked=file.includes('unlocked');
   const groupLabels=()=>p.locator('.recipe-scroll .txt').allTextContents();
   async function stage(rep,done){
-   await ev('(()=>{completedOrders='+ (rep<4?rep:4) +';legacyProgress='+rep+';completedPotionOrders.clear();for(const id of '+JSON.stringify(done)+')completedPotionOrders.add(id);render()})()');
+   await p.evaluate(({rep,done})=>{
+    completedOrders=Math.min(rep,introOrderCount);legacyProgress=rep;
+    completedPotionOrders.clear();for(const id of done)completedPotionOrders.add(id);
+    commissionIndex=commissions.filter(c=>c.gate!==null&&c.gate<=earnedProgress()).length;
+    if(!validSlotState(slotSnapshot(Date.now())))throw Error('Invalid progression fixture at '+rep);
+    render();
+   },{rep,done});
   }
   await ev("page='home';render()");
   await click('Улучшения');

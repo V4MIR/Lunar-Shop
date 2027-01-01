@@ -16,6 +16,37 @@ async function initFixture(p,f,snapshot){
  await p.evaluate(({key,snapshot})=>localStorage.setItem(key,JSON.stringify(snapshot)),{key:keyFor(f),snapshot});
  await p.reload();
 }
+async function checkCommissionMigration(browser,file){
+ const context=await browser.newContext({offline:true});
+ try{
+  const page=await context.newPage(),errors=[];
+  page.on('pageerror',error=>errors.push(String(error)));
+  await page.clock.install({time:new Date(fixture.savedAt)});
+  await open(page,file);
+  const [fair,all]=await page.evaluate(()=>[ferryStart,commissions.length]);
+  // The archived key snapshot earned 11 points, clearing the 8 and 10 gates.
+  for(const [name,index] of [['01-key',2],['02-fair',fair],['03-cube',fair],['04-offline',0],['old-voyage',all]]){
+   const source=name==='old-voyage'?'03-cube':name;
+   const saved=JSON.parse(fs.readFileSync(path.resolve('checks',source+'.json'),'utf8'));
+   assert.equal(Object.hasOwn(saved,'commissionIndex'),false,name+' must predate commissions');
+   if(name==='old-voyage')saved.afterFair.completed=['crossing','orchard'];
+   await initFixture(page,file,saved);
+   await resume(page);
+   const state=()=>page.evaluate(()=>[
+    commissionIndex,JSON.parse(localStorage.getItem(activeSlot.key)).commissionIndex,
+    completedOrders,coins,nightAvailable()
+   ]);
+   const restored=file.includes('unlocked')?Math.max(index,fair):index;
+   const expected=[restored,restored,saved.completedOrders,saved.coins,name==='old-voyage'];
+   assert.deepEqual(await state(),expected,name+' migrated state');
+   await page.reload();await resume(page);
+   assert.deepEqual(await state(),expected,name+' migration persisted');
+   await page.reload();
+  }
+  assert.deepEqual(errors,[]);
+  console.log('PASS legacy commission migration and second load: '+file);
+ }finally{await context.close()}
+}
 (async()=>{
  const browser=await chromium.launch({executablePath:process.env.CHROME_PATH||undefined});
  try{
@@ -52,6 +83,7 @@ async function initFixture(p,f,snapshot){
   const c=await browser.newContext({viewport:{width:1280,height:720}}),p=await c.newPage(),errors=[];
   p.on('pageerror',e=>errors.push(String(e)));
   const sample=JSON.parse(JSON.stringify(fixture));
+  sample.commissionIndex=0;
   if(scenario==='damaged')delete sample.activeBrewQuantity;
   await p.clock.install({time:new Date(sample.savedAt)});
   await initFixture(p,f,sample);
@@ -82,5 +114,6 @@ async function initFixture(p,f,snapshot){
   assert.equal(await p.evaluate(s=>validSlotState(s),saved),true,name);
  }
  await p.close();console.log('PASS historical schemas');
+ for(const file of files)await checkCommissionMigration(browser,file);
  }finally{await browser.close()}
 })().catch(err=>{console.error(err);process.exitCode=1});

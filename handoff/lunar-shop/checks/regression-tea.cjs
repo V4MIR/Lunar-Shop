@@ -16,12 +16,14 @@ async function game(p){
  const plant=async count=>{for(let i=0;i<count;i++)await act('Посадить','*Мятнолист');await fast(20000);for(let i=0;i<count;i++)await act('Собрать Мятнолист')};
  await act('Новая игра','*Слот 1');await p.waitForFunction(()=>activeSlot&&!slotOpening);await act('Начать','Открыть ИНГРЕДИЕНТЫ','Открыть Сад');
  await plant(1);await act('Назад','Назад','Открыть ЗАКАЗЫ');
+ assert.deepEqual(await ev('[orders.length,commissionIndex]'),[2,0]);
  for(let i=0;i<4;i++){
    assert.equal(await ev('teaOrderLeaves(orders[0])'),0);
    await act('К рецепту');
    if(await ev('stock<2')){await act('Вырастить в саду: Мятнолист');await plant(1);await act('Назад')}
    await act('Варить');await fast(15000);await act('Собрать зелье','Назад');
    const [before,leaves]=await ev('[coins,stock]');await act('Выполнить');
+   assert.deepEqual(await ev("[orders.length,reputation(),commissionIndex,potionRecipeOpen('sun')]"),[[1,2,1,3][i],i+1,0,i===3]);
    assert.deepEqual(await ev('[completedOrders,coins,stock,tea]'),[i+1,before+[15,15,9,9][i],leaves,0]);
  }
  assert.deepEqual(await ev('[coins,teaOrderLeaves(orders[0]),orderItems(orders[0]),recipeCosts.tea]'),[63,5,[{id:'tea',quantity:1}],{mintleaf:2}]);
@@ -50,6 +52,7 @@ async function game(p){
    assert.equal(await ev("Object.hasOwn(potionStock,'mintleaf')"),false);
  }
  assert(needRaw>0);
+ assert.deepEqual(await ev('[commissionIndex,currentCommission(),reputation()]'),[0,null,4]);
  // Deterministic stock boundaries, including a stale order object; isolated disposable game.
  const cases=await p.evaluate(()=>{
    const results=[];
@@ -62,7 +65,9 @@ async function game(p){
 async function grid(p){
  const d=await p.evaluate(()=>{
   // New temporary tab/context only; normal orders pay no progression or delivery bonuses.
-  completedOrders=30;legacyProgress=30;for(const id of Object.keys(potionData))completedPotionOrders.add(id);
+  completedOrders=30;legacyProgress=30;
+  commissionIndex=commissions.filter(c=>c.gate!==null&&c.gate<=legacyProgress).length;
+  for(const id of Object.keys(potionData))completedPotionOrders.add(id);
   const ts=orders[0]={id:'tea',quantity:1,customer:'Травница Мира'}, extra=teaOrderLeaves(ts);
   const prices=dealBonus.map((_,level)=>{upgradeLevels.deals=level;return Object.fromEntries(Object.keys(recipeCosts).map(id=>[id,orderReward(id==='tea'?ts:{id,quantity:1})]))});
   return {extra,prices,recipes:recipeCosts,seconds:brewSeconds,plants:Object.fromEntries(plants.map(p=>[p.id,p.seconds])),shop:Object.fromEntries(shopItems.map(p=>[p.id,p.price])),

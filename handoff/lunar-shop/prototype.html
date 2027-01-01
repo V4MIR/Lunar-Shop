@@ -396,7 +396,7 @@ const afterFairEvents={
 const afterFair={route:null,done:false,completed:new Set(),used:new Set(),practiced:new Set(),offers:[],boost:null,voyage:null,sailed:false,legacyStage:0,master:false};
 
 function potionRecipeOpen(id){const potion=potionData[id];if(potion?.group==="higher")return fairProject.delivered===2&&(id!=="legacy"||legacyAvailable()||legacySaveKey==="lunar-shop:unlocked:v1");return Boolean(potion&&potion.orders<=orderProgress())}
-const dockOrderBonus=90;
+const dockOrderBonus=145;
 const afterFairPerks={
  crossing:{title:'Новый змеевик',benefit:'Куб · до 3 эссенций за 25 секунд',hint:'Куб теперь даёт до 3 эссенций за раз.'},
  orchard:{title:'Зеркальный цветок',benefit:'Сад · копии зелья для куба каждые 45 секунд'}
@@ -406,7 +406,7 @@ const nightRoutes={
  beacons:{title:'Зажечь маяки',id:'lunar_essence',quantity:3,reward:345,story:'Свет укажет путь всему каравану.',ending:'По огням маяков прошёл весь караван.'}
 };
 function nightAvailable(){
- return fairProject.delivered===2&&afterFair.completed.size===2&&!afterFair.sailed&&orders[1]?.goal!=='dock';
+ return commissionIndex===commissions.length&&fairProject.delivered===2&&afterFair.completed.size===2&&!afterFair.sailed&&orders[1]?.goal!=='dock';
 }
 const distillDuration=25000;
 let distillQuantity=1,distillBatch=null,distillReady=null,distillRecipe='lunar_essence';
@@ -518,6 +518,7 @@ function afterFairObjective(){
  return {title:event.title,steps:event.items.map(id=>[alchemicalItem(id).name+' · '+Math.min(1,potionCount(id))+' / 1',potionCount(id)>0])};
 }
 function syncAfterFairOrder(){
+ if(syncCommission())return;
  if(orders[1]?.goal==='dock')return;
  const route=afterFair.voyage,plan=nightRoutes[route];
  if(nightAvailable()&&plan){
@@ -624,12 +625,14 @@ function showDockOrders(){
  framedConfirmAction(pane,'Закрыть',close);
 }
 function remainingFairHelp(){
+ if(currentCommission())return 'Подготовьте корабли к рейсу';
+ if(orders[1]?.goal==='dock')return 'Завершите заказ Саввы';
  if(afterFair.completed.has('crossing'))return 'Помогите Лее';
  if(afterFair.completed.has('orchard'))return 'Помогите Савве';
  return 'Помогите Савве и Лее';
 }
 function showAfterFairEvents(){
- if(fairProject.delivered!==2||nightAvailable()||legacyAvailable())return;
+ if(fairProject.delivered!==2||currentCommission()||nightAvailable()||legacyAvailable())return;
  const {pane,close}=framedAutomationDialog('После ярмарки','fair-dialog');
  const intro=document.createElement('p');intro.textContent=remainingFairHelp()+'.';pane.append(intro);
  for(const [key,event] of Object.entries(afterFairEvents)){
@@ -788,7 +791,7 @@ function showFairProject(){
   const available=delivery.every(potionRecipeOpen);
   description.textContent=route.request;
   const goal=document.createElement('strong');
-  goal.textContent=available?fairPotionNames(delivery)+' · бонус '+fairBonuses[stage]+' монет':'Нужна репутация · '+reputation()+' / '+threshold;
+  goal.textContent=available?fairPotionNames(delivery)+' · бонус '+fairBonuses[stage]+' монет':reputation()<threshold?'Нужна репутация · '+reputation()+' / '+threshold:'Сначала выполните поручения горожан';
   section.append(description,goal);
   if(!fairProject.delivered&&available){
    const control=framedConfirmAction(section,fairProject.route===key?'Выбран':'Выбрать',()=>{
@@ -811,7 +814,7 @@ const introOrderCount=4, introPairSize=2, newPotionPoints=2;
 let legacyProgress=completedOrders===30?30:0;
 let reputationBase=legacyProgress?legacyProgress-newPotionPoints*differentPotionCount():introOrderCount;
 function inTeaIntro(){return completedOrders<introOrderCount&&legacyProgress<introOrderCount}
-function goalMet(goal){return goal.recipes.some(id=>completedPotionOrders.has(id))}
+function goalMet(goal,delivered=completedPotionOrders){return goal.recipes.some(id=>delivered.has(id))}
 function differentPotionCount(){
  return completedPotionOrders.size-Number(completedPotionOrders.has('tea'));
 }
@@ -824,13 +827,23 @@ function nextReputationUnlock(){
  const potions=Object.values(potionData);
  const threshold=Math.min(...potions.filter(potion=>potion.orders>progress).map(potion=>potion.orders));
  if(!Number.isFinite(threshold))return {points,threshold:null,remaining:0,goal:null,recipes:[]};
- const goal=progressionGoals.find(item=>item.orders<=threshold&&!goalMet(item));
+ const goal=currentCommission()?null:progressionGoals.find(item=>item.orders<=threshold&&!goalMet(item));
  const recipes=potions.filter(potion=>potion.orders===threshold).map(potion=>potion.name);
  return {points,threshold,remaining:Math.max(0,threshold-points),goal,recipes};
 }
 function orderProgress(){
- const pending=progressionGoals.find(goal=>goal.orders&&!goalMet(goal));
- return pending?Math.min(reputation(),pending.orders-1):reputation();
+ const task=commissions[commissionIndex];
+ const earned=earnedProgress();
+ return task?.gate&&fairProject.delivered<2?Math.min(earned,task.gate-1):earned;
+}
+function earnedProgress(points=reputation(),delivered=completedPotionOrders){
+ const pending=progressionGoals.find(goal=>goal.orders&&!goalMet(goal,delivered));
+ return pending?Math.min(points,pending.orders-1):points;
+}
+function fairBeforeCommission(){
+ const gate=commissions[commissionIndex]?.gate;
+ return !!gate&&fairProject.delivered===0&&earnedProgress()>=gate&&
+  !!fairRoutes[fairProject.route]?.deliveries[0].every(potionRecipeOpen);
 }
 function differentPotionsStep(required){
  const target=Math.ceil((required-reputationBase)/newPotionPoints);
@@ -851,6 +864,9 @@ function unlockHint(required){
   const step=starterOrdersStep(target)[0];
   return required>target?'Сначала: '+step+'\nДальнейшие условия откроются позже.':step;
  }
+ const job=currentCommission();
+ if(job?.gate)return 'Выполните поручение «'+job.title+'».';
+ if(fairBeforeCommission())return 'Сначала сдайте первый набор ярмарки.';
  const next=nextReputationUnlock().threshold;
  if(next!==null&&required>next)return 'Откроется в ходе развития лавки.';
  const pending=progressionGoals.find(goal=>goal.orders&&goal.orders<=required&&!goalMet(goal));
@@ -860,6 +876,8 @@ function unlockHint(required){
  return steps.join('\n');
 }
 function nextUnlock(){
+ const task=currentCommission();
+ if(task)return commissionGoal(task);
  if(inTeaIntro())return {title:completedOrders<introPairSize?'Открыть новые растения':'Открыть первые рецепты',steps:[starterOrdersStep()]};
  const goal=progressionGoals.find(item=>orderProgress()<item.orders);
  if(!goal)return fairObjective();
@@ -1051,9 +1069,9 @@ const upgradeCatalog={
  {id:'distill_queue',name:'Очередь куба',icon:lab+'distillery_ready_simple.png',description:queueDescription,prices:[260],effects:['4 ожидающие партии']},
  {id:'distill_collect',name:'Автосбор куба',icon:upgrades+'icons/distillery/auto_collect.png',description:'Готовые эссенции сразу поступают в инвентарь.',prices:[160],effects:['Автоматический сбор эссенций']}]},
  trade:{label:'Торговля',icon:upgrades+'icons/trade/tab_trade.png',items:[
- {id:'deals',name:'Выгодные сделки',icon:upgrades+'icons/trade/better_deals.png',description:'Повышает только базовую цену зелий.',prices:[40,70,120,190,280],effects:dealBonus.slice(1).map(value=>'Награда +'+value+'%')},
- {id:'slot',name:'Место заказа',icon:upgrades+'icons/trade/order_slot.png',description:'Добавляет четвёртое место на доске заказов.',prices:[180],effects:['4 места после вступления']},
- {id:'bulk',lockedAt:shopItems[0].orders,name:'Оптовая закупка',icon:upgrades+'icons/trade/bulk_purchase.png',description:'Даёт скидку при покупке от трёх единиц одного ингредиента.',prices:[35],effects:['Скидка 10% от 3 шт.']},
+ {id:'deals',name:'Выгодные сделки',icon:upgrades+'icons/trade/better_deals.png',description:'Повышает только базовую цену зелий.',prices:[25,40,60,85,110],effects:dealBonus.slice(1).map(value=>'Награда +'+value+'%')},
+ {id:'slot',name:'Место заказа',icon:upgrades+'icons/trade/order_slot.png',description:'Добавляет четвёртое место на доске заказов.',prices:[100],effects:['4 места после вступления']},
+ {id:'bulk',lockedAt:shopItems[0].orders,name:'Оптовая закупка',icon:upgrades+'icons/trade/bulk_purchase.png',description:'Даёт скидку при покупке от трёх единиц одного ингредиента.',prices:[20],effects:['Скидка 10% от 3 шт.']},
  {id:'supplier',lockedAt:shopItems[0].orders,name:'Постоянный поставщик',icon:upgrades+'icons/trade/regular_supplier.png',description:'Докупает недостающие товары в магазине при запуске партии или добавлении в очередь.',prices:[120],effects:['Закупка для партии']}]}
 };
 let upgradeLevels={},upgradeTab='garden',selectedUpgrade='soil';
@@ -1205,8 +1223,12 @@ function showReputation(){
  const rules=document.createElement('ul');pane.append(rules);
  addText('+1 за каждый из первых четырёх заказов на мятный чай.', 'li',rules);
  addText('+'+newPotionPoints+' за каждое другое зелье при первой сдаче.', 'li',rules);
- addText('После первых четырёх заказов повторы дают только монеты.', 'li',rules);
- if(threshold===null)addText(potionRecipeOpen('legacy')?'Все рецепты зелий открыты.':recipeHint(potionData[fairProject.delivered===2?'legacy':'sight']));
+ addText('Повторные заказы дают монеты.', 'li',rules);
+ if(reputation()>=6)addText('С 8 очков для открытия рецептов выполняйте поручения горожан.', 'li',rules);
+ const task=currentCommission();
+ if(task)addText('Сдайте набор «'+task.title+'» на доске заказов.');
+ else if(fairBeforeCommission())addText('Сдайте первый набор ярмарки. Следом на доске появится поручение.');
+ else if(threshold===null)addText(potionRecipeOpen('legacy')?'Все рецепты зелий открыты.':recipeHint(potionData[fairProject.delivered===2?'legacy':'sight']));
  else{
   addText(plantsNext?'Следующее открытие — растения.':'Следующий этап развития лавки.');
   addText(remaining?'Репутация · '+points+' / '+threshold:'Очков репутации достаточно.');
@@ -1218,7 +1240,8 @@ function drawReputationPlaque(){
  const {points,threshold,remaining,goal,plantsNext}=nextReputationUnlock();
  const requested=goal&&orders.find(order=>order.goal===goal.orders);
  const label='Репутация: '+points;
- const status=threshold===null?(potionRecipeOpen('legacy')?'Все рецепты зелий открыты':nightAvailable()?'Завершите «Ночной рейс»':fairProject.delivered===2?remainingFairHelp():'Завершите ярмарку'):remaining?(plantsNext?'До новых растений: ':'До рецептов: ')+remaining+' очк.':requested?'Сдайте зелье «'+potionData[requested.id].name+'»':'Какие зелья сдать?';
+ const task=currentCommission();
+ const status=task?(page!=='orders'?'Поручение «'+task.title+'»':task.gate?'Выполните поручение':'Подготовка к рейсу'):fairBeforeCommission()?'Сдайте первый набор ярмарки':threshold===null?(potionRecipeOpen('legacy')?'Все рецепты зелий открыты':nightAvailable()?'Завершите «Ночной рейс»':fairProject.delivered===2?remainingFairHelp():'Завершите ярмарку'):remaining?(plantsNext?'До новых растений: ':'До рецептов: ')+remaining+' очк.':requested?'Сдайте зелье «'+potionData[requested.id].name+'»':'Какие зелья сдать?';
  const x=159,y=29,width=412,height=width*368/2172;
  sprite(orderSprites+'order_objective_panel.png',x,y,width,height);
  txt(label,x+12,y+6,width-24,32,25);
@@ -1275,6 +1298,13 @@ function closeNotice(){
  frameResize.unobserve(currentNotice);panelFrames.delete(currentNotice);
  currentNotice.remove();currentNotice=null;pauseNotice();queueMicrotask(()=>window.discoveries?.flush());
 }
+function placeOrderNotice(toast){
+ if(page!=='orders')return;
+ toast.classList.remove('order-header-notice');
+ const goalBottom=684+(orders.length-3)*151+940*368/2172;
+ const twoActions=afterFair.master||(currentCommission()&&orderSelected!==1&&fairAvailable()&&!fairProject.delivered);
+ if(toast.offsetHeight+goalBottom+(twoActions?73:0)+10>1060)toast.classList.add('order-header-notice');
+}
 function notice(message){
  closeNotice();
  const toast=document.createElement('div');
@@ -1282,10 +1312,7 @@ function notice(message){
  toast.addEventListener('animationend',()=>{toast.style.animation='none'},{once:true});
  currentNotice=toast; view.append(toast);
  toast.textContent=message;
- if(page==='orders'){
-  const goalBottom=684+(orders.length-3)*151+940*368/2172;
-  if(toast.offsetHeight>1060-goalBottom)toast.classList.add('order-header-notice');
- }
+ placeOrderNotice(toast);
  addPanelFrame(toast,common+'Интерфейс/notification_panel.png',[245,230],[43,40],[85,114,2004,494]);
  resumeNotice();
 }
@@ -2202,11 +2229,12 @@ function orderReward(order){
  if(order.goal==='voyage')return nightRoutes[order.route].reward;
  if(order.goal==='afterfair')return afterFairEvents[order.event].reward;
  if(order.id==='tea'&&completedOrders<introPairSize)return 15;
- const value=orderItems(order).reduce((sum,item)=>sum+potionRewards[item.id]*item.quantity,0);
+ const value=orderItems(order).reduce((sum,item)=>sum+(potionRewards[item.id]??essenceRewards[item.id])*item.quantity,0);
  const typePercent=order.type==='large'?110:order.type==='mixed'?115:100;
  const deliveryBonus=order.goal==='fair'?fairBonuses[order.fairStage]:order.goal==='dock'?dockOrderBonus:0;
  const bonus=progressionGoals.reduce((sum,goal)=>!goalMet(goal)&&orderProgress()>=goal.offerAt&&
   orderItems(order).some(item=>goal.recipes.includes(item.id))?sum+goal.bonus:sum,deliveryBonus);
+ if(order.goal==='commission')return commissionReward(order.items)+bonus;
  return Math.round(value*typePercent*(100+dealBonus[upgradeLevels.deals||0])/10000)+bonus;
 }
 function essenceIcon(asset){
@@ -2295,7 +2323,14 @@ function replaceOrder(index,order,now=Date.now()){
  return true;
 }
 function orderGoalId(goal){return goal.orders}
+function syncCommission(){
+ const task=currentCommission();
+ if(!task)return false;
+ if(!matchesCommission(orders[1],task))orders[1]=commissionOrder(task);
+ return true;
+}
 function syncProgressOrder(){
+ if(syncCommission())return;
  const goal=progressionGoals.find(item=>!goalMet(item)&&orderProgress()>=item.offerAt);
  if(!goal){
   syncFairOrder();
@@ -2311,6 +2346,76 @@ function syncProgressOrder(){
  orders[1]={id,quantity:1,customer:goal.customer,goal:key};
 }
 for(const [id,,,,,reward] of masterRecipes)potionRewards[id]=reward;
+// Заказы горожан. Порог открывается, когда набраны очки и принят нужный набор.
+// Состав и сумма устанавливаются по каталогу, независимо от содержимого сохранённой карточки.
+const commissions=[
+ ['morning',8,'Первая смена','Пекарь Тихон','Ночной смене пора уснуть, а пекарям у печи — взбодриться.',{dream:2,sun:2}],
+ ['roofs',10,'По крышам','Торговец Савва','Курьеры спешат по крышам. До рассвета нельзя разбудить город.',{wind:2,cat:2}],
+ ['lost',12,'Беглый кот','Садовница Лея','Кот прячется на чердаке. Нужно обогнать его и тихо подойти, пока он не сбежал.',{wind:2,cat:3}],
+ ['hive',14,'Тихий улей','Травница Мира','Пчёлы покинули старую липу. Расспросим дерево и пойдём по следу роя.',{forest:2,wind:2,sun:2}],
+ ['mill',16,'У старой мельницы','Пекарь Тихон','У мельницы пропало зерно. Узнаем у мышей, где искать мешки, и тихо проверим амбар.',{animal:3,cat:2,forest:2}],
+ ['path',18,'Забытая тропа','Торговец Савва','Проводники расспросят зверей и деревья о старой дороге. Обратно надо успеть до заката.',{forest:2,animal:2,wind:3}],
+ ['dials',20,'Цветочные часы','Садовница Лея','Спросим у роз, готовы ли они раскрыться. В полночь весь сад должен расцвести разом.',{bloom:3,forest:2}],
+ ['pageant',22,'Театр теней','Травница Мира','Зрители будут видеть в темноте, а актёры покажутся им героями сказок.',{night:3,rainbow:2,cat:2}],
+ ['pass',24,'Через перевал','Торговец Савва','Разведчики идут через перевал ночью. Надо разглядеть тропу и обойти стаю волков.',{night:3,animal:2,cat:2}],
+ ['bridge',26,'Под мостом','Пекарь Тихон','Река унесла муку. Ныряльщикам нужно спуститься под мост и развязать мокрые узлы.',{underwater_breath:3,precise:2,night:2}],
+ ['quarry',28,'Каменный затор','Садовница Лея','Обвал перекрыл ручей. Защитим рабочих от осколков, пока они разбирают камни.',{stone_skin:3,mighty:2,spring:2}],
+ ['kiln',30,'Печь стеклодува','Травница Мира','Стеклодувы выдувают новые флаконы для лавки. Им нужна защита от жара и твёрдая рука.',{fire_ward:3,precise:3,winter_warmth:2}],
+
+ ['buoys',null,'Огни на воде','Торговец Савва','На воде вспыхивают ложные огни. Расставим светящиеся буи вдоль настоящего фарватера.',{lunar_essence:3,underwater_breath:3,weather:2}],
+ ['mirage',null,'Ложный фарватер','Торговец Савва','«Звёздное зрение» поможет лоцманам отличить сигналы с берега от иллюзий.',{sight:3,night:3,precision:2}],
+ ['ice',null,'Замёрзший маяк','Садовница Лея','Окна маяка заледенели. Согреем смотрителей и растопим лёд на стекле.',{solar_essence:3,winter_warmth:3,fire_ward:2}],
+ ['door',null,'За стеной','Торговец Савва','Дверь маяка заклинило. С «Бестелесностью» мастера пройдут внутрь и поднимут засов.',{ethereal:3,stone_skin:2}],
+ ['dockyard',null,'Живые канаты','Садовница Лея','Причальные лозы уснули от холода. Разбудим их и выясним, где оборвались корни.',{awakening:3,forest:3,healing_draught:2}],
+ ['seal',null,'Печать капитана','Торговец Савва','Хранилище карт узнаёт только капитана. Помощники коснутся его руки и примут его облик.',{breath:3,letter:2}],
+ ['pier',null,'Плавучий причал','Садовница Лея','Чтобы укрепить причал, садовники сплетут новые лозы, сохранив живые почки.',{care:3,bloom:2,precise:3}],
+ ['wave',null,'Десять секунд','Торговец Савва','«Взгляд в будущее» покажет матросам следующую волну. За десять секунд они успеют закрепить сходни.',{lucid:3,solar_essence:2,night:3}]
+].map(([id,gate,title,customer,story,counts])=>({id,gate,title,customer,story,items:Object.entries(counts).map(([id,quantity])=>({id,quantity}))}));
+const ferryStart=commissions.findIndex(c=>c.gate===null);
+let commissionIndex=fairProject.delivered===2?ferryStart:0;
+const commissioningMargin=45;
+const essenceRewards=Object.fromEntries(Object.entries(essenceRecipes).map(([id,recipe])=>[id,recipe.inputs.reduce((sum,key)=>sum+potionRewards[key],10)]));
+function retailCost(id){
+ const item=shopItems.find(v=>v.id===id);
+ if(item)return item.price;
+ const base=Object.keys(grindRecipes).find(key=>grindRecipes[key].id===id);
+ if(base)return retailCost(base);
+ if(essenceRecipes[id])return essenceRecipes[id].inputs.reduce((s,key)=>s+retailCost(key),0);
+ return Object.entries(recipeCosts[id]||{}).reduce((s,[key,count])=>s+retailCost(key)*count,0);
+}
+function commissionReward(items){
+ const value=items.reduce((s,{id,quantity})=>s+(potionRewards[id]??essenceRewards[id])*quantity,0);
+ const cost=items.reduce((s,{id,quantity})=>s+retailCost(id)*quantity,0);
+ return Math.round((100*cost+(value-cost)*commissioningMargin)*(100+dealBonus[upgradeLevels.deals||0])/10000);
+}
+function currentCommission(){
+ const task=commissions[commissionIndex];
+ if(!task||afterFair.sailed||afterFair.master)return null;
+ if(task.gate!==null){
+  if(fairBeforeCommission())return null;
+  return fairProject.delivered<2&&earnedProgress()>=task.gate?task:null;
+ }
+ return fairProject.delivered===2&&afterFair.completed.size===2?task:null;
+}
+function matchesCommission(o,task){
+ return !!task&&o?.goal==='commission'&&o.commission===task.id&&o.customer===task.customer&&
+  o.type==='mixed'&&o.id===task.items[0].id&&o.quantity===1&&Array.isArray(o.items)&&o.items.length===task.items.length&&
+  task.items.every(({id,quantity},i)=>o.items[i]?.id===id&&o.items[i]?.quantity===quantity);
+}
+function commissionOrder(task){
+ return {goal:'commission',commission:task.id,type:'mixed',customer:task.customer,
+  id:task.items[0].id,quantity:1,items:task.items.map(x=>({...x}))};
+}
+function commissionGoal(task){
+ const ready=task.items.every(x=>potionCount(x.id)>=x.quantity);
+ const next=task.gate===null?'Подготовка к рейсу · '+(commissionIndex-ferryStart+1)+' / '+(commissions.length-ferryStart):'Поручение · '+task.customer;
+ if(orderSelected===1){
+  const total=task.items.reduce((sum,x)=>sum+x.quantity,0);
+  const available=task.items.reduce((sum,x)=>sum+Math.min(x.quantity,potionCount(x.id)),0);
+  return {title:next,steps:[[ready?'Набор готов к сдаче':'Собрано флаконов · '+available+' / '+total,ready]]};
+ }
+ return {title:next,steps:[[(ready?'Сдать':'Собрать')+' набор «'+task.title+'»',false]]};
+}
 function potionCount(id){return id==='tea'?tea:(potionStock[id]||0)}
 function ensureOrders(){
  const introducing=inTeaIntro();
@@ -2323,7 +2428,10 @@ function ensureOrders(){
 }
 function fulfillOrder(index,order){
  if(!order||orders[index]!==order||!orderReady(order))return false;
- if(order.goal==='afterfair'&&afterFair.completed.has(order.event))return false;
+ if(order.goal==='commission'&&(index!==1||!matchesCommission(order,currentCommission())))return false;
+ if(order.goal==='fair'&&(index!==1||order.fairStage!==fairProject.delivered||order.fairRoute!==fairProject.route||
+    !fairRoutes[fairProject.route]?.deliveries[order.fairStage]?.every(potionRecipeOpen)))return false;
+ if(order.goal==='afterfair'&&(index!==1||fairProject.delivered!==2||afterFair.route!==order.event||afterFair.completed.has(order.event)))return false;
  if(order.goal==='voyage'&&(!nightAvailable()||order.route!==afterFair.voyage))return false;
  const items=orderItems(order), leaves=teaOrderLeaves(order);
  if(leaves)changeIngredient('mintleaf',-leaves);
@@ -2353,6 +2461,7 @@ function fulfillOrder(index,order){
  }
  const introducing=inTeaIntro();
  const before=orderProgress();
+ if(order.goal==='commission')commissionIndex++;
  completedOrders++;for(const item of items)if(Object.hasOwn(potionData,item.id))completedPotionOrders.add(item.id);
  const after=orderProgress();
  const unlocked=Object.values(potionData).filter(potion=>potion.orders>before&&potion.orders<=after);
@@ -2392,7 +2501,7 @@ function ordersPage(){
   if(order.type==='mixed')proportionalCrop(orderSprites+'mixed_order_icon.png',176,y+21,78,68,[1312,1199,200,110,900,910]);
   else drawPotionIcon(id,176,y+21,78,68)?.classList.add('inventory-essence-detail');
   const goal=progressionGoals.find(item=>orderGoalId(item)===order.goal);
-  const caption=order.goal==='voyage'?'Ночной рейс':order.goal==='dock'?'Заказ с переправы':order.goal==='fair'
+  const caption=order.goal==='commission'?currentCommission().title:order.goal==='voyage'?'Ночной рейс':order.goal==='dock'?'Заказ с переправы':order.goal==='fair'
    ? 'Ярмарка · '+(order.fairStage?'финальный заказ':'первый заказ')
    : afterFairEvents[order.event]?.title||goal?.title||customer;
   txt(caption,275,y+8,380,34,22,order.goal?'#485720':'#63452a').style.justifyContent='flex-start';
@@ -2401,7 +2510,8 @@ function ordersPage(){
   txt(status,665,y+26,200,60,23,enough?'#3d571a':'#8d2f21');
   upgradeIcon(common+'Предметы/coin_large.png',889,y+35,42,42);
   txt(String(orderReward(order)),938,y+27,62,56,26);
-  click(145,y,940,112,customer+' · '+orderLabel+' · '+status,()=>{orderSelected=index;render()});
+  const selectable=click(145,y,940,112,customer+' · '+orderLabel+' · '+status,()=>{orderSelected=index;render()});
+  if(order.goal==='commission')selectable.setAttribute('aria-description',currentCommission().title);
   if(orderSelected===index&&isOrderReplaceable(index,order))drawOrderReplacement(index,order,y);
  });
  const objective=nextUnlock();
@@ -2417,7 +2527,15 @@ function ordersPage(){
   const line=txt((done?'✓  ':'○  ')+label,205,stepY,820,stepHeight,23,done?'#3d571a':'#492f20');
   line.style.justifyContent='flex-start';
  });
- if(fairAvailable()){
+ const job=currentCommission();
+ if(job){
+  const routeChoice=fairAvailable()&&!fairProject.delivered;
+  if(orderSelected!==1){
+   const go=smallAction('К поручению',routeChoice?250:445,y+panelHeight+9,340,()=>{orderSelected=1;render()},true,64,24);
+   go.setAttribute('aria-label','Поручение «'+job.title+'»');
+  }
+  if(routeChoice)smallAction('Лунная ярмарка',orderSelected===1?445:640,y+panelHeight+9,340,showFairProject,true,64,24);
+ }else if(fairAvailable()){
   const fairDone=fairProject.delivered===2;
   const buttonY=y+panelHeight+9;
   if(afterFair.master){
@@ -2454,7 +2572,7 @@ function ordersPage(){
   page='lab';render();
  },true,62);
  detailHeading(customer,1295,162,490);
- const heading=order.type==='mixed'?(order.goal==='afterfair'?'Сдать набор':'Сдать набор зелий'):order.goal==='voyage'?potion.name:'Сдать «'+potion.name+'»';
+ const heading=order.goal==='commission'?job.title:order.type==='mixed'?(order.goal==='afterfair'?'Сдать набор':'Сдать набор зелий'):order.goal==='voyage'?potion.name:'Сдать «'+potion.name+'»';
  txt(heading,1295,252,490,55,27).classList.add('item-label');
  if(order.type==='mixed'){
   const width=130, gap=20, start=1540-(items.length*width+(items.length-1)*gap)/2;
@@ -2465,7 +2583,8 @@ function ordersPage(){
    txt(potionCount(item.id)+' / '+item.quantity,x,535,width,40,23,potionCount(item.id)>=item.quantity?'#492f20':'#8d2f21');
   });
   sprite(common+'Интерфейс/description_divider.png',1310,590,460,45);
-  if(order.goal!=='afterfair')txt('Бонус за смешанный заказ: +15%',1295,635,490,55,22);
+  if(order.goal==='commission')txt(job.story,1306,627,468,80,20).classList.add('item-label');
+  else if(order.goal!=='afterfair')txt('Бонус за смешанный заказ: +15%',1295,635,490,55,22);
  }else if(leaves){
   drawPotionIcon(id,1320,312,202,165);
   drawIngredient('mintleaf',1560,315,190,154);
@@ -2578,6 +2697,7 @@ function render(){
  refreshOrderReplacement=null;refreshOpenQueue=null;
  if(currentNotice){
   view.append(currentNotice);
+  placeOrderNotice(currentNotice);
   if(noticeFrame){panelFrames.set(currentNotice,noticeFrame);frameResize.observe(currentNotice)}
  }
  if(page==='start')startMenu();else if(page==='home')main();else if(page==='ingredients')ingredientsPage();else if(page==='garden')gardenPage();
@@ -2761,9 +2881,32 @@ function validSlotState(s){
     (s.distillReady??null)!==(s.finishedDistills[0]??null)))return false;
  if(s.distillQueue!==undefined&&(!Array.isArray(s.distillQueue)||s.distillQueue.length>(s.upgradeLevels.distill_queue?4:0)||!s.distillQueue.every(queuedDistill)))return false;
  const validItem=item=>record(item)&&(known(item.id)||distillId(item.id))&&positive(item.quantity,5);
- return s.orders.length<=4&&s.orders.every(order=>{
+ if(s.commissionIndex!==undefined){
+  const step=s.commissionIndex;
+  if(!count(step)||step>commissions.length)return false;
+  const fair=s.fairProject?.delivered===2,both=['crossing','orchard'].every(k=>s.afterFair?.completed?.includes(k));
+  if((fair&&step<ferryStart)||(!fair&&step>ferryStart)||(step>ferryStart&&!both&&!s.afterFair?.sailed&&!s.afterFair?.master))return false;
+  if((s.afterFair?.sailed||s.afterFair?.master||s.afterFair?.voyage)&&step<commissions.length)return false;
+  const hasJob=s.orders.some(o=>o?.goal==='commission');
+  if(!fair&&(step>0||hasJob)){
+   // Проверять по данным загружаемого слота, даже если на экране открыт другой.
+   const delivered=new Set(s.completedPotionOrders);
+   const kinds=delivered.size-Number(delivered.has('tea'));
+   const floor=s.legacyProgress??0;
+   if(s.completedOrders<introOrderCount&&floor<introOrderCount)return false;
+   const points=Math.max(floor,(s.reputationBase??introOrderCount)+newPotionPoints*kinds);
+   const earned=earnedProgress(points,delivered);
+   const required=commissions[hasJob?step:step-1]?.gate;
+   if(required==null||earned<required)return false;
+   const route=fairRoutes[s.fairProject?.route];
+   if(hasJob&&route&&s.fairProject.delivered===0&&fairThreshold(route.deliveries[0])<required)return false;
+  }
+  if(hasJob&&fair&&(!both||s.afterFair?.sailed||s.afterFair?.master))return false;
+ }
+ return s.orders.length<=4&&s.orders.every((order,index)=>{
   if(!validItem(order))return false;
   const {id,quantity,items,type,goal}=order;
+  if(goal==='commission')return index===1&&matchesCommission(order,commissions[s.commissionIndex]);
   if(type==='mixed'){
    if(!Array.isArray(items)||items.length<2||items.length>3||quantity!==1||
       !items.every(item=>validItem(item)&&item.quantity===1)||items[0].id!==id||
@@ -2982,7 +3125,7 @@ function slotSnapshot(now){
  return {
    discoveries:window.discoveries?.snapshot(), savedAt:now, visitOrder:activeSlot?.visitOrder, coins, stock, tea, potionStock, cropStock, purchasedIngredients, groundStock,
    beds, upgradeLevels, upgradeScale:5, completedOrders, legacyProgress, reputationBase, completedPotionOrders:[...completedPotionOrders],
-   orders, orderReplacementReadyAt, fairProject, mirrorStock, afterFair:{
+   orders, orderReplacementReadyAt, commissionIndex, fairProject, mirrorStock, afterFair:{
     ...afterFair,completed:[...afterFair.completed],used:[...afterFair.used],practiced:[...afterFair.practiced]
    }, distillBatch, distillReady, finishedDistills, distillQueue, distillAutomation, distillRecipe, distillQuantity, pendingRecipeUnlocks:[...pendingRecipeUnlocks],
    gardenAutomation, brewAutomation, grindAutomation,
@@ -3077,6 +3220,9 @@ function restoreGame(saved){
   afterFair.completed.add(route);
   if(saved.afterFair?.sailed===undefined)afterFair.practiced.add(route);
  }
+ // Older slots keep every recipe, voyage and ending already available.
+ commissionIndex=saved.commissionIndex??(afterFair.sailed||afterFair.completed.size===2||afterFair.voyage?commissions.length:
+  fairProject.delivered===2?ferryStart:commissions.filter(c=>c.gate!==null&&c.gate<=earnedProgress()).length);
  if(Array.isArray(saved.afterFair?.offers)){
   afterFair.offers=[...new Set(saved.afterFair.offers.filter(id=>Object.hasOwn(potionData,id)&&id!=='tea'))].slice(0,2);
  }
@@ -3149,6 +3295,7 @@ function restoreGame(saved){
  for(let i=0;i<orders.length;i++)if(removed(orders[i].id)||(orders[i].items||[]).some(item=>removed(item.id)))orders[i]=nextOrder(i);
  saved.pendingRecipeUnlocks.filter(name=>!['Ясный взгляд','Крепкая хватка'].includes(name)).forEach(name=>pendingRecipeUnlocks.add(name));
  brewReady=finishedBrews.length>0;
+ if(orders.length&&!inTeaIntro()&&(orders[1]?.goal==='commission'||currentCommission()))syncProgressOrder();
 }
 
 function shiftProductionDeadlines(delta){

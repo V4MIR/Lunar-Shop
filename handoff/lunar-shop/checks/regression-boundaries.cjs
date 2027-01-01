@@ -34,7 +34,7 @@ const files=process.argv.length>2?process.argv.slice(2):['prototype.html','proto
    await p.clock.pauseAt(new Date(await ev('Date.now()+500')));
    console.log(name);
    await ev(()=>{
-    completedOrders=48;legacyProgress=48;reputationBase=4;fairProject.route='warm';fairProject.delivered=2;
+    completedOrders=48;legacyProgress=48;reputationBase=4;fairProject.route='warm';fairProject.delivered=2;commissionIndex=ferryStart;
     for(const id of Object.keys(potionData)){completedPotionOrders.add(id);if(id!=='tea')potionStock[id]=0}
     for(const id of Object.keys(essenceRecipes))potionStock[id]=0;
     orders=[];ensureOrders();orderSelected=0;upgradeLevels={capacity:2,brew_collect:1,gardener:1,planter:1};

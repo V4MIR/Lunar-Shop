@@ -13,6 +13,8 @@ async function newSlot(p,slot){
   await click(p,'Новая игра');await click(p,new RegExp('^Слот '+slot));
   await p.waitForFunction(n=>activeSlot?.number===n&&((typeof slotOpening==='undefined')||!slotOpening),slot);
   const standard=await ev(p,"legacySaveKey==='lunar-shop:standard:v1'");
+  const expected=await ev(p,"legacySaveKey==='lunar-shop:unlocked:v1'?ferryStart:0");
+  assert.deepEqual(await ev(p,'[commissionIndex,readSlot(activeSlot.number).saved.commissionIndex]'),[expected,expected]);
   if(standard){
     await button(p,'Начать').waitFor({state:'visible'});
     await click(p,'Начать');
@@ -84,6 +86,7 @@ const state=async p=>ev(p,'[page,activeSlot?.number || null,coins,stock,tea]');
   await a.close();
   await skipMenu(duplicate);await loadSlot(duplicate,1);
   assert.equal(await ev(duplicate,'activeSlot?.number'),1,'normal close did not release slot');
+  assert.equal(await ev(duplicate,'commissionIndex'),0,'another mode changed the standard slot commission');
   assert.equal(await ev(duplicate,'beds[0].plant'),'mintleaf','planting lost by inactive duplicate or close');
   assert.equal(await button(duplicate,'Начать').isVisible(),false,'ordinary continuation recreated intro');
   assert.equal(await button(duplicate,'Пропустить обучение').isVisible(),false,'skip choice lost after loading');
@@ -96,6 +99,7 @@ const state=async p=>ev(p,'[page,activeSlot?.number || null,coins,stock,tea]');
   assert.equal(await ev(duplicate,"localStorage.getItem(legacySaveKey+':slot:1:skip-guide')"),'1','cancelled restart cleared tutorial preference');
   await click(duplicate,/^Слот 1/);await click(duplicate,'Начать заново');
   await duplicate.waitForFunction(()=>activeSlot?.number===1&&!slotOpening);
+  assert.deepEqual(await ev(duplicate,'[commissionIndex,readSlot(1).saved.commissionIndex]'),[0,0]);
   await button(duplicate,'Начать').waitFor({state:'visible'});
   assert.equal(await ev(duplicate,"localStorage.getItem(activeSlot.key+':skip-guide')"),null,'confirmed restart failed to reset tutorial preference');
   assert.equal(await ev(e,"localStorage.getItem(activeSlot.key+':skip-guide')"),'1','restart of slot1 modified slot2 tutorial preference');

@@ -35,8 +35,10 @@
     }
     if(fairAvailable()&&!fairProject.delivered&&!fairProject.route)entries.push(['quest','fair','Лунная ярмарка']);
     if(mirrorUnlocked()&&!beds.some(isMirrorBed))entries.push(['garden','mirror_flower','Зеркальный цветок']);
+    const task=currentCommission();
+    if(task)entries.push(['quest','job-'+task.id,'Поручение «'+task.title+'»']);
     if(nightAvailable())entries.push(['quest','voyage','Ночной рейс']);
-    else if(fairProject.delivered===2&&!legacyAvailable()&&orders[1]?.goal!=='dock')entries.push(['quest','after','После ярмарки']);
+    else if(!task&&fairProject.delivered===2&&!legacyAvailable()&&orders[1]?.goal!=='dock')entries.push(['quest','after','После ярмарки']);
     if(legacyAvailable()&&!afterFair.master)entries.push(['quest','box','Шкатулка']);
     return entries.map(([group,id,name])=>({group,id,name,key:group+'/'+id}));
   };
@@ -116,6 +118,7 @@
     for(const entry of fresh){known.add(entry.key);unread.add(entry.key)}
     for(const key of unread)if(!entries.some(item=>item.key===key))unread.delete(key);
     if(page==='lab')unread.delete('tool/'+labMode);
+    if(page==='orders'&&orders[orderSelected]?.goal==='commission')unread.delete('quest/job-'+orders[orderSelected].commission);
     const items=entries.filter(x=>unread.has(x.key));
     const buttons=[...view.querySelectorAll('button[aria-label]')];
     const byName=label=>buttons.find(b=>b.getAttribute('aria-label')===label);

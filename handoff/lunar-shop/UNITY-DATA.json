@@ -2,19 +2,19 @@
   "sourceFiles": {
     "standard": {
       "file": "prototype.html",
-      "sha256Utf8WithLf": "fca4c4ecd6e2376b2cfec7775576a3595277f516044ed9132c2c77701d63896f"
+      "sha256Utf8WithLf": "5c57352553a4850e96e85b3fd4c6810b0d96ec37cb2543582a95c1d971a8e28e"
     },
     "stocked": {
       "file": "prototype-stocked.html",
-      "sha256Utf8WithLf": "91aa73e8baef096635838d7b8aacfc4767da9fc601510d29f9b7bcf25522f144"
+      "sha256Utf8WithLf": "83f410abaccc221ca6100989d221654139958d4afd9bfb6be5a9226441a81f59"
     },
     "unlocked": {
       "file": "prototype-unlocked.html",
-      "sha256Utf8WithLf": "e5fd3ababe86bcf1ccb3a7a6fecf4e0e70799689c2867bce3b767ca07d8d31d9"
+      "sha256Utf8WithLf": "578cd0ca48bee3d13bd5693ea138b0929b0ea563808f7e74141b641762f7dc44"
     }
   },
   "scriptSha256Utf8WithLf": {
-    "tutorial.js": "7d7f1fc0be54a89a8a457282fc4fee7a5b18cb2d54832ea27c59e60aeaf69758",
+    "tutorial.js": "5ecf48d4e344857b2735449927106fa57ca8864da0a8a062bab592c109589ecc",
     "sound.js": "c0d0b9ae5c54eb9631eaa8f2b4e0ad2e9759e8149feb435b7d318c10871a6dda",
     "music.js": "fec6218c494527bd50891f669d201486ab84cb80bb07e452ae86964534c6edd7"
   },
@@ -23,6 +23,7 @@
       "saveNamespace": "lunar-shop:standard:v1",
       "coins": 15,
       "completedOrders": 0,
+      "commissionIndex": 0,
       "legacyProgress": 0,
       "reputation": 0,
       "availableProgress": 0,
@@ -136,6 +137,7 @@
       "saveNamespace": "lunar-shop:stocked:v1",
       "coins": 999,
       "completedOrders": 0,
+      "commissionIndex": 0,
       "legacyProgress": 0,
       "reputation": 0,
       "availableProgress": 0,
@@ -249,6 +251,7 @@
       "saveNamespace": "lunar-shop:unlocked:v1",
       "coins": 999,
       "completedOrders": 30,
+      "commissionIndex": 12,
       "legacyProgress": 30,
       "reputation": 30,
       "availableProgress": 30,
@@ -1297,11 +1300,11 @@
           "sprite": "Спрайты/Улучшения/icons/trade/better_deals.png",
           "description": "Повышает только базовую цену зелий.",
           "pricesByLevel": [
+            25,
             40,
-            70,
-            120,
-            190,
-            280
+            60,
+            85,
+            110
           ],
           "effectsByLevel": [
             "Награда +3%",
@@ -1317,7 +1320,7 @@
           "sprite": "Спрайты/Улучшения/icons/trade/order_slot.png",
           "description": "Добавляет четвёртое место на доске заказов.",
           "pricesByLevel": [
-            180
+            100
           ],
           "effectsByLevel": [
             "4 места после вступления"
@@ -1329,7 +1332,7 @@
           "sprite": "Спрайты/Улучшения/icons/trade/bulk_purchase.png",
           "description": "Даёт скидку при покупке от трёх единиц одного ингредиента.",
           "pricesByLevel": [
-            35
+            20
           ],
           "effectsByLevel": [
             "Скидка 10% от 3 шт."
@@ -1418,6 +1421,413 @@
       }
     ]
   },
+  "commissions": [
+    {
+      "id": "morning",
+      "gate": 8,
+      "title": "Первая смена",
+      "customer": "Пекарь Тихон",
+      "story": "Ночной смене пора уснуть, а пекарям у печи — взбодриться.",
+      "items": [
+        {
+          "id": "dream",
+          "quantity": 2
+        },
+        {
+          "id": "sun",
+          "quantity": 2
+        }
+      ]
+    },
+    {
+      "id": "roofs",
+      "gate": 10,
+      "title": "По крышам",
+      "customer": "Торговец Савва",
+      "story": "Курьеры спешат по крышам. До рассвета нельзя разбудить город.",
+      "items": [
+        {
+          "id": "wind",
+          "quantity": 2
+        },
+        {
+          "id": "cat",
+          "quantity": 2
+        }
+      ]
+    },
+    {
+      "id": "lost",
+      "gate": 12,
+      "title": "Беглый кот",
+      "customer": "Садовница Лея",
+      "story": "Кот прячется на чердаке. Нужно обогнать его и тихо подойти, пока он не сбежал.",
+      "items": [
+        {
+          "id": "wind",
+          "quantity": 2
+        },
+        {
+          "id": "cat",
+          "quantity": 3
+        }
+      ]
+    },
+    {
+      "id": "hive",
+      "gate": 14,
+      "title": "Тихий улей",
+      "customer": "Травница Мира",
+      "story": "Пчёлы покинули старую липу. Расспросим дерево и пойдём по следу роя.",
+      "items": [
+        {
+          "id": "forest",
+          "quantity": 2
+        },
+        {
+          "id": "wind",
+          "quantity": 2
+        },
+        {
+          "id": "sun",
+          "quantity": 2
+        }
+      ]
+    },
+    {
+      "id": "mill",
+      "gate": 16,
+      "title": "У старой мельницы",
+      "customer": "Пекарь Тихон",
+      "story": "У мельницы пропало зерно. Узнаем у мышей, где искать мешки, и тихо проверим амбар.",
+      "items": [
+        {
+          "id": "animal",
+          "quantity": 3
+        },
+        {
+          "id": "cat",
+          "quantity": 2
+        },
+        {
+          "id": "forest",
+          "quantity": 2
+        }
+      ]
+    },
+    {
+      "id": "path",
+      "gate": 18,
+      "title": "Забытая тропа",
+      "customer": "Торговец Савва",
+      "story": "Проводники расспросят зверей и деревья о старой дороге. Обратно надо успеть до заката.",
+      "items": [
+        {
+          "id": "forest",
+          "quantity": 2
+        },
+        {
+          "id": "animal",
+          "quantity": 2
+        },
+        {
+          "id": "wind",
+          "quantity": 3
+        }
+      ]
+    },
+    {
+      "id": "dials",
+      "gate": 20,
+      "title": "Цветочные часы",
+      "customer": "Садовница Лея",
+      "story": "Спросим у роз, готовы ли они раскрыться. В полночь весь сад должен расцвести разом.",
+      "items": [
+        {
+          "id": "bloom",
+          "quantity": 3
+        },
+        {
+          "id": "forest",
+          "quantity": 2
+        }
+      ]
+    },
+    {
+      "id": "pageant",
+      "gate": 22,
+      "title": "Театр теней",
+      "customer": "Травница Мира",
+      "story": "Зрители будут видеть в темноте, а актёры покажутся им героями сказок.",
+      "items": [
+        {
+          "id": "night",
+          "quantity": 3
+        },
+        {
+          "id": "rainbow",
+          "quantity": 2
+        },
+        {
+          "id": "cat",
+          "quantity": 2
+        }
+      ]
+    },
+    {
+      "id": "pass",
+      "gate": 24,
+      "title": "Через перевал",
+      "customer": "Торговец Савва",
+      "story": "Разведчики идут через перевал ночью. Надо разглядеть тропу и обойти стаю волков.",
+      "items": [
+        {
+          "id": "night",
+          "quantity": 3
+        },
+        {
+          "id": "animal",
+          "quantity": 2
+        },
+        {
+          "id": "cat",
+          "quantity": 2
+        }
+      ]
+    },
+    {
+      "id": "bridge",
+      "gate": 26,
+      "title": "Под мостом",
+      "customer": "Пекарь Тихон",
+      "story": "Река унесла муку. Ныряльщикам нужно спуститься под мост и развязать мокрые узлы.",
+      "items": [
+        {
+          "id": "underwater_breath",
+          "quantity": 3
+        },
+        {
+          "id": "precise",
+          "quantity": 2
+        },
+        {
+          "id": "night",
+          "quantity": 2
+        }
+      ]
+    },
+    {
+      "id": "quarry",
+      "gate": 28,
+      "title": "Каменный затор",
+      "customer": "Садовница Лея",
+      "story": "Обвал перекрыл ручей. Защитим рабочих от осколков, пока они разбирают камни.",
+      "items": [
+        {
+          "id": "stone_skin",
+          "quantity": 3
+        },
+        {
+          "id": "mighty",
+          "quantity": 2
+        },
+        {
+          "id": "spring",
+          "quantity": 2
+        }
+      ]
+    },
+    {
+      "id": "kiln",
+      "gate": 30,
+      "title": "Печь стеклодува",
+      "customer": "Травница Мира",
+      "story": "Стеклодувы выдувают новые флаконы для лавки. Им нужна защита от жара и твёрдая рука.",
+      "items": [
+        {
+          "id": "fire_ward",
+          "quantity": 3
+        },
+        {
+          "id": "precise",
+          "quantity": 3
+        },
+        {
+          "id": "winter_warmth",
+          "quantity": 2
+        }
+      ]
+    },
+    {
+      "id": "buoys",
+      "gate": null,
+      "title": "Огни на воде",
+      "customer": "Торговец Савва",
+      "story": "На воде вспыхивают ложные огни. Расставим светящиеся буи вдоль настоящего фарватера.",
+      "items": [
+        {
+          "id": "lunar_essence",
+          "quantity": 3
+        },
+        {
+          "id": "underwater_breath",
+          "quantity": 3
+        },
+        {
+          "id": "weather",
+          "quantity": 2
+        }
+      ]
+    },
+    {
+      "id": "mirage",
+      "gate": null,
+      "title": "Ложный фарватер",
+      "customer": "Торговец Савва",
+      "story": "«Звёздное зрение» поможет лоцманам отличить сигналы с берега от иллюзий.",
+      "items": [
+        {
+          "id": "sight",
+          "quantity": 3
+        },
+        {
+          "id": "night",
+          "quantity": 3
+        },
+        {
+          "id": "precision",
+          "quantity": 2
+        }
+      ]
+    },
+    {
+      "id": "ice",
+      "gate": null,
+      "title": "Замёрзший маяк",
+      "customer": "Садовница Лея",
+      "story": "Окна маяка заледенели. Согреем смотрителей и растопим лёд на стекле.",
+      "items": [
+        {
+          "id": "solar_essence",
+          "quantity": 3
+        },
+        {
+          "id": "winter_warmth",
+          "quantity": 3
+        },
+        {
+          "id": "fire_ward",
+          "quantity": 2
+        }
+      ]
+    },
+    {
+      "id": "door",
+      "gate": null,
+      "title": "За стеной",
+      "customer": "Торговец Савва",
+      "story": "Дверь маяка заклинило. С «Бестелесностью» мастера пройдут внутрь и поднимут засов.",
+      "items": [
+        {
+          "id": "ethereal",
+          "quantity": 3
+        },
+        {
+          "id": "stone_skin",
+          "quantity": 2
+        }
+      ]
+    },
+    {
+      "id": "dockyard",
+      "gate": null,
+      "title": "Живые канаты",
+      "customer": "Садовница Лея",
+      "story": "Причальные лозы уснули от холода. Разбудим их и выясним, где оборвались корни.",
+      "items": [
+        {
+          "id": "awakening",
+          "quantity": 3
+        },
+        {
+          "id": "forest",
+          "quantity": 3
+        },
+        {
+          "id": "healing_draught",
+          "quantity": 2
+        }
+      ]
+    },
+    {
+      "id": "seal",
+      "gate": null,
+      "title": "Печать капитана",
+      "customer": "Торговец Савва",
+      "story": "Хранилище карт узнаёт только капитана. Помощники коснутся его руки и примут его облик.",
+      "items": [
+        {
+          "id": "breath",
+          "quantity": 3
+        },
+        {
+          "id": "letter",
+          "quantity": 2
+        }
+      ]
+    },
+    {
+      "id": "pier",
+      "gate": null,
+      "title": "Плавучий причал",
+      "customer": "Садовница Лея",
+      "story": "Чтобы укрепить причал, садовники сплетут новые лозы, сохранив живые почки.",
+      "items": [
+        {
+          "id": "care",
+          "quantity": 3
+        },
+        {
+          "id": "bloom",
+          "quantity": 2
+        },
+        {
+          "id": "precise",
+          "quantity": 3
+        }
+      ]
+    },
+    {
+      "id": "wave",
+      "gate": null,
+      "title": "Десять секунд",
+      "customer": "Торговец Савва",
+      "story": "«Взгляд в будущее» покажет матросам следующую волну. За десять секунд они успеют закрепить сходни.",
+      "items": [
+        {
+          "id": "lucid",
+          "quantity": 3
+        },
+        {
+          "id": "solar_essence",
+          "quantity": 2
+        },
+        {
+          "id": "night",
+          "quantity": 3
+        }
+      ]
+    }
+  ],
+  "essenceRewards": {
+    "lunar_essence": 102,
+    "solar_essence": 76,
+    "care": 90,
+    "precision": 102,
+    "silence": 78,
+    "awakening": 110
+  },
+  "commissioningMargin": 45,
   "fair": {
     "routes": {
       "warm": {
@@ -1490,7 +1900,7 @@
         "benefit": "Сад · копии зелья для куба каждые 45 секунд"
       }
     },
-    "dockOrderBonus": 90,
+    "dockOrderBonus": 145,
     "nightRoutes": {
       "boat": {
         "title": "Провести лодку",

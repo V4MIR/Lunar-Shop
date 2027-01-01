@@ -14,6 +14,7 @@ const {chromium}=require(process.env.PLAYWRIGHT_MODULE || 'playwright');
   await p.evaluate(variant=>{
    const key=activeSlot.key,s=readSlot(activeSlot.number).saved;
    s.completedOrders=30;s.legacyProgress=30;s.completedPotionOrders=['sun','wind','rainbow'];
+   s.commissionIndex=commissions.length;
    s.fairProject={route:'warm',delivered:2};
    s.afterFair={route:'crossing',done:true,completed:['crossing','orchard'],practiced:variant==='box'?['crossing','orchard']:[],used:['crossing'],master:variant==='letter',legacyStage:0};
    s.potionStock.healing_draught=2;s.potionStock.legacy=1;
@@ -26,6 +27,7 @@ const {chromium}=require(process.env.PLAYWRIGHT_MODULE || 'playwright');
   await p.reload();await click('Продолжить');await p.waitForFunction(()=>activeSlot&&!slotOpening);
   if(!(await btn('Открыть ЗАКАЗЫ').count()))console.log(f,variant,errors,await p.locator('body').innerText());
   await click('Открыть ЗАКАЗЫ');
+  assert.ok(await p.evaluate(()=>commissionIndex===commissions.length&&readSlot(activeSlot.number).saved.commissionIndex===commissions.length));
   assert.ok(await p.evaluate(()=>distillCapacity()===3&&mirrorUnlocked()));
   if(variant==='box'){await click('Шкатулка');assert.equal(await btn('Выпить').count(),1);await click('Закрыть')}
   if(variant==='letter'){await click('Эпилог');await click('Закрыть')}

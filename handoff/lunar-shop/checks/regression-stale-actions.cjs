@@ -12,7 +12,7 @@ const files=process.argv.length>2?process.argv.slice(2):['prototype.html','proto
   await click('Новая игра');await click(/Слот 1/);await p.waitForFunction(()=>activeSlot&&!slotOpening);
   if(await btn('Начать').isVisible())await click('Начать');
   if(await btn('Пропустить обучение').isVisible())await click('Пропустить обучение');
-  await ev("page='home';completedOrders=48;legacyProgress=48;for(const id of Object.keys(potionData)){completedPotionOrders.add(id);potionStock[id]=20}fairProject.delivered=2;tea=20;render()");
+  await ev("page='home';completedOrders=48;legacyProgress=48;for(const id of Object.keys(potionData)){completedPotionOrders.add(id);potionStock[id]=20}fairProject.delivered=2;commissionIndex=ferryStart;tea=20;render()");
   // Check integer rounding independently, including every .5 tie and bonus level.
   await ev("window.testRates=[];for(const type of ['normal','large','mixed'])for(let level=0;level<dealBonus.length;level++){upgradeLevels.deals=level;for(const id of ['winter_warmth','precise','wind','echo'])for(const other of ['dream','wind','echo','night'])for(const q of [1,2,3]){const items=type==='mixed'?[{id,quantity:q},{id:other,quantity:1}]:[{id,quantity:q}],order={type,id,items,quantity:q};const amount=items.reduce((sum,x)=>sum+potionRewards[x.id]*x.quantity,0);testRates.push([amount,type,dealBonus[level],orderReward(order)])}}");
   for(const [amount,type,bonus,actual] of await ev('testRates')){
@@ -50,7 +50,7 @@ const files=process.argv.length>2?process.argv.slice(2):['prototype.html','proto
   await click('Освободить грядку');await ev('beds[0].end=Date.now()-1;syncProductionClock()');await click('Освободить');
   assert.equal(await ev('beds[0].state'),'ready');
   // Dock fee and displayed stock both change while the dialog is still open; don't rebuild it.
-  await ev("Object.assign(afterFair,{sailed:true,master:true,legacyStage:3,offers:[]});afterFair.used.add('crossing');afterFair.completed.add('crossing');afterFair.completed.add('orchard');orders[1]={id:'sun',quantity:1,customer:'Тест'};for(const id of Object.keys(potionData))potionStock[id]=0;potionStock.lunar_essence=0;upgradeLevels.distill_collect=1;upgradeLevels.brew_collect=1;page='orders';render();showDockOrders()");
+  await ev("Object.assign(afterFair,{sailed:true,master:true,legacyStage:3,offers:[]});commissionIndex=commissions.length;afterFair.used.add('crossing');afterFair.completed.add('crossing');afterFair.completed.add('orchard');orders[1]={id:'sun',quantity:1,customer:'Тест'};for(const id of Object.keys(potionData))potionStock[id]=0;potionStock.lunar_essence=0;upgradeLevels.distill_collect=1;upgradeLevels.brew_collect=1;page='orders';render();showDockOrders()");
   const dialog=p.getByRole('dialog',{name:'Заказы Саввы'}),offer=dialog.getByRole('button',{name:/Взять заказ/}).first();
   assert(await offer.isDisabled());assert(await btn('К кубу').isVisible());assert.match(await dialog.innerText(),/Нужно сварить/);
   const identity=await offer.elementHandle();
